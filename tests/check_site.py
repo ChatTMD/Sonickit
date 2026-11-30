@@ -1,9 +1,11 @@
 """Static and loopback checks; no desktop build, external request or browser required."""
 from __future__ import annotations
 
+from array import array
 import importlib.util
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -64,7 +66,11 @@ class WebsiteChecks(unittest.TestCase):
         self.assertEqual(len(page.downloads), 4)
         self.assertEqual([item["data-download"] for item in page.downloads], ["exe", "zip", "exe", "zip"])
         self.assertEqual(sum(t["aria-selected"] == "true" for t in page.tabs), 1)
-        self.assertEqual(len(page.tabs), 4)
+        self.assertEqual([tab["data-screen"] for tab in page.tabs],
+                         ["voices", "audio", "subtitles", "generation", "drafts", "video"])
+        self.assertEqual(page.tabs[0]["aria-selected"], "true")
+        self.assertIn('<h1 id="hero-title">让声音，<span>顺畅成片</span></h1>', source)
+        self.assertNotIn("data-version", source)
         self.assertNotIn("暂未发布", source)
         self.assertFalse(any("disabled" in item for item in page.downloads))
         for ref in page.references:
@@ -134,15 +140,28 @@ class WebsiteChecks(unittest.TestCase):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), sample["sha256"])
             self.assertIn(f'src="{sample["src"]}"', source)
             with wave.open(str(path)) as audio:
-                self.assertGreater(audio.getnframes(), 0)
-                self.assertAlmostEqual(audio.getnframes() / audio.getframerate(), sample["duration"], places=2)
+                frames = audio.getnframes()
+                self.assertGreater(frames, 0)
+                self.assertAlmostEqual(frames / audio.getframerate(), sample["duration"], places=2)
+                self.assertEqual(audio.getsampwidth(), 2)
+                samples_pcm = array("h", audio.readframes(frames))
+                channels = audio.getnchannels()
+            if sys.byteorder != "little":
+                samples_pcm.byteswap()
+            self.assertEqual(len(sample["waveform"]), 36)
+            edges = [i * frames // 36 * channels for i in range(37)]
+            levels = [math.sqrt(sum(value * value for value in samples_pcm[start:end]) / (end - start))
+                      for start, end in zip(edges, edges[1:])]
+            maximum = max(levels)
+            self.assertEqual(sample["waveform"], [round(value / maximum, 3) for value in levels])
             with urllib.request.urlopen(self.base + "/" + sample["src"]) as response:
                 self.assertIn(response.headers.get_content_type(), {"audio/wav", "audio/x-wav", "audio/vnd.wave"})
                 self.assertEqual(hashlib.sha256(response.read()).hexdigest(), sample["sha256"])
 
     def test_current_screenshot_inventory(self):
         inventory = json.loads((ROOT / "images/screenshots.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(inventory["screens"]), 10)
+        self.assertEqual(len(inventory["screens"]), 11)
+        self.assertIn("images/11-video-download.png", [screen["src"] for screen in inventory["screens"]])
         for screen in inventory["screens"]:
             data = (ROOT / screen["src"]).read_bytes()
             self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
