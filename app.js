@@ -1,11 +1,11 @@
 import { fetchLatest, RELEASES_URL } from "./releases.js";
 
 const screens = {
-  audio: { src: "images/01-audio.png?v=20261130", title: "音频剪辑", alt: "SonicKit 音频剪辑界面，包含文件列表、波形预览与气口剪辑参数", caption: "看见每一处停顿，保留表达的节奏" },
-  subtitles: { src: "images/02-subtitles.png?v=20261130", title: "字幕识别", alt: "SonicKit 字幕识别界面，包含字幕编辑、波形定位与导出入口", caption: "从听见，到看见，字幕与素材相伴" },
-  generation: { src: "images/04-generation.png?v=20261130", title: "AI 配音", alt: "SonicKit AI 配音界面，包含音色选择、朗读参数与音频库", caption: "选择合适的声音，让文字自然表达" },
-  drafts: { src: "images/10-draft-import.png?v=20261130", title: "草稿管理", alt: "SonicKit 草稿音频导入界面，包含音频库、导入参数与 CapCut 时间线", caption: "把配音与文字，放进故事的时间线" },
-  video: { src: "images/11-video-download.png?v=20261130", title: "视频下载", alt: "SonicKit 视频下载解析界面，展示演示视频的标题、文案、分辨率和音轨选项", caption: "粘贴视频链接，直接下载或解析后选择画质与音轨" }
+  audio: { src: "images/01-audio.png?v=20261211", title: "音频剪辑", alt: "SonicKit 音频剪辑界面，包含文件列表、波形预览与气口剪辑参数", caption: "看见每一处停顿，保留表达的节奏" },
+  subtitles: { src: "images/02-subtitles.png?v=20261211", title: "字幕识别", alt: "SonicKit 字幕识别界面，包含字幕编辑、波形定位与导出入口", caption: "从听见，到看见，字幕与素材相伴" },
+  generation: { src: "images/04-generation.png?v=20261211", title: "AI 配音", alt: "SonicKit AI 配音界面，包含音色选择、朗读参数与音频库", caption: "选择合适的声音，让文字自然表达" },
+  drafts: { src: "images/10-draft-import.png?v=20261211", title: "草稿管理", alt: "SonicKit 草稿音频导入界面，包含音频库、导入参数与 CapCut 时间线", caption: "把配音与文字，放进故事的时间线" },
+  video: { src: "images/11-video-download.png?v=20261211", title: "视频下载", alt: "SonicKit 视频下载解析界面，展示演示视频的标题、文案、分辨率和音轨选项", caption: "粘贴视频链接，直接下载或解析后选择画质与音轨" }
 };
 const tabs = [...document.querySelectorAll("[data-screen]")];
 const image = document.getElementById("screen-image");

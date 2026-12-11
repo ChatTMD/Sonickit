@@ -21,6 +21,20 @@ export async function runChecks() {
     const result = parseRelease(release());
     assert.equal(result.version, "v0.2"); assert.ok(result.exe.endsWith("SonicKit-0.2.exe")); assert.ok(result.zip.endsWith("SonicKit-0.2.zip"));
   });
+  check("versionless installer is preferred and must still match the release tag", () => {
+    const data = release();
+    const path = "https://github.com/ChatTMD/Sonickit/releases/download/v0.2/SonicKit-Setup.exe";
+    const asset = { ...data.assets[0], name: "SonicKit-Setup.exe", browser_download_url: path };
+    data.assets.push(asset);
+    assert.equal(parseRelease(data).exe, path);
+    asset.browser_download_url = path.replace("/v0.2/", "/v0.1/");
+    assert.ok(parseRelease(data).exe.endsWith("SonicKit-0.2.exe"));
+    data.assets.shift();
+    assert.equal(parseRelease(data).exe, null);
+    asset.browser_download_url = path;
+    assert.equal(parseRelease(data).exe, path);
+    assert.ok(parseRelease(data).zip.endsWith("SonicKit-0.2.zip"));
+  });
   check("two-to-four-part versions are supported", () => { assert.equal(parseRelease(release("1.2.3.4")).version, "v1.2.3.4"); });
   check("drafts, prereleases and malformed versions are rejected", () => {
     assert.equal(parseRelease({ ...release(), draft: true }), null);

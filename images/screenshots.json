@@ -1,72 +1,72 @@
 {
-  "captured": "2026-11-30",
+  "captured": "2026-12-11",
   "theme": "云雾白",
-  "assembly_sha256": "0bdf714adcb295cc233e51e55c8393438486962dc9742bb6f24c181d3fb9338a",
-  "method": "SonicKit v0.15 desktop controls rendered from the existing development assembly in an isolated demo directory.",
+  "assembly_sha256": "48e2600c31a631c5255b80c7128b9cabc6ad26ea271c19f8d6c54fdac1fa02ef",
+  "method": "SonicKit v0.15 development assembly rendered with an isolated demo workspace and no saved account.",
   "screens": [
     {
       "src": "images/01-audio.png",
-      "sha256": "5366f39bc264079014f748006979326d5a94d79c024609788be57d9cf3107188",
+      "sha256": "47501d3382249d2402fb84c1c423b1036de0cc3fc4f6d9ea40bb2c6e0f6a676d",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/02-subtitles.png",
-      "sha256": "a53d2de663e1dbdf5f6fea1248f246ddff743deca895f575cd06689637acc31e",
+      "sha256": "97f38128b2adf6357d4d6f2075f59ac391073b7b2717c7b8c96eaf6bb276e8ec",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/03-copywriting.png",
-      "sha256": "57f73c4ad8d7053ac9b7f633b71003aa02207b5412a3f1da77b3af67d8cc47e1",
+      "sha256": "8c6159e66d2c1b012fca6bbb654bda88fb477909b56490ff2c0048302a120951",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/04-generation.png",
-      "sha256": "62cd8798b01bd2621a80fc91091b793e3526a5dde6eeff7b8c6e33f2953ad8e4",
+      "sha256": "748410e1967af1dabbdc8ab002521ccd706994dd0e5817116fee1b98418f95e2",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/05-drafts.png",
-      "sha256": "b4275a5d6720f828a5b3052929fabf570e097d7be9b60e6e96c736776d05932c",
+      "sha256": "0492ab474eed8453041ca51538009973d0b0765b13421998ed22482c78b5c4d8",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/06-timeline.png",
-      "sha256": "8c7cd051aadcc34db61a861fd592fde60f03a61c37daab9ffbc40bf9689667c6",
+      "sha256": "30778e97e36a4e465bb8a3e69ae331b70baa9f03ddeff64522a985251afd3d39",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/07-lan.png",
-      "sha256": "0a71eb6995e677bebdd0d89361a94618e443e79ccb3a435786500fe9788c5a5b",
+      "sha256": "17e2e2c2e397e527ea9f406b5760dfe2953da3d48fc97c814ae4110231e83ac0",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/08-models.png",
-      "sha256": "72769504455e540a7464055ace19478128dcaeb5bac32ac7ccda28d9997c5f44",
+      "sha256": "833807f30da0e4f1af9ba04b915b0eb65c120d36714815881c57055571ddb8ac",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/09-settings.png",
-      "sha256": "a9251201b1e33366f5346454afd8bca6fc25ec80332c3d342af83123af67348b",
+      "sha256": "58c0c3f031670056a95cb8334ac5a7888864acee1b496f5e44d20993b6457386",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/10-draft-import.png",
-      "sha256": "94ecf6d2c98bba828050cbf2cc9df56eb51c8ece82d740e060a28afea17cfd53",
+      "sha256": "71d2af1752997341dc422776550a74c53685491be621e2992e9aa72649b7c79b",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/11-video-download.png",
-      "sha256": "e575b9776848a997c5ef143cfaf6282894e90087be88ceb5ef5e4726e3b47037",
+      "sha256": "2b996af6c2e18676255160f1c271500803c1d13a50e3a75b55820c52a30d9627",
       "width": 1440,
       "height": 900
     }

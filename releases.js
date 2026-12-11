@@ -8,18 +8,24 @@ export function parseRelease(data) {
   const version = String(data.tag_name || "").replace(/^[vV]/, "");
   if (!/^\d+\.\d+(?:\.\d+){0,2}$/.test(version)) return null;
   const result = { version: `v${version}`, exe: null, zip: null };
-  for (const kind of ["exe", "zip"]) {
-    const name = `SonicKit-${version}.${kind}`;
-    const asset = data.assets.find(item => item.name === name && item.state === "uploaded" && item.size > 0);
-    if (!asset) continue;
-    try {
-      const url = new URL(asset.browser_download_url);
-      const expectedPath = `/ChatTMD/Sonickit/releases/download/${encodeURIComponent(data.tag_name)}/${name}`;
-      if (url.protocol === "https:" && url.hostname === "github.com" && !url.port &&
-          !url.username && !url.password && !url.search && !url.hash && url.pathname === expectedPath) {
-        result[kind] = url.href;
-      }
-    } catch { /* A malformed asset never becomes a download link. */ }
+  const filenames = {
+    exe: ["SonicKit-Setup.exe", `SonicKit-${version}.exe`],
+    zip: [`SonicKit-${version}.zip`]
+  };
+  for (const [kind, names] of Object.entries(filenames)) {
+    for (const name of names) {
+      const asset = data.assets.find(item => item.name === name && item.state === "uploaded" && item.size > 0);
+      if (!asset) continue;
+      try {
+        const url = new URL(asset.browser_download_url);
+        const expectedPath = `/ChatTMD/Sonickit/releases/download/${encodeURIComponent(data.tag_name)}/${name}`;
+        if (url.protocol === "https:" && url.hostname === "github.com" && !url.port &&
+            !url.username && !url.password && !url.search && !url.hash && url.pathname === expectedPath) {
+          result[kind] = url.href;
+          break;
+        }
+      } catch { /* A malformed asset never becomes a download link. */ }
+    }
   }
   return result;
 }

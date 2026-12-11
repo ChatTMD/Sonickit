@@ -1,5 +1,19 @@
-# Local deployment instructions.
-/上传说明.md
+# Local documentation.
+*.[mM][dD]
+*.[mM][dD][xX]
+*.markdown
+*.mdown
+*.mdwn
+*.mkd
+*.rst
+*.adoc
+*.asciidoc
+README*.txt
+CHANGELOG*.txt
+CHANGES*.txt
+HISTORY*.txt
+CONTRIBUTING*.txt
+RELEASE_NOTES*.txt
 
 # Local editor state; keep the shared website preview task.
 .vscode/*
