@@ -63,13 +63,16 @@ class WebsiteChecks(unittest.TestCase):
         page = Page()
         page.feed(source)
         self.assertEqual(len(page.ids), len(set(page.ids)))
-        self.assertEqual(len(page.downloads), 4)
-        self.assertEqual([item["data-download"] for item in page.downloads], ["exe", "zip", "exe", "zip"])
+        self.assertEqual([item["data-download"] for item in page.downloads], ["exe", "zip"])
+        self.assertTrue({"download", "voices", "workspace", "hero-wave"} <= set(page.ids))
+        self.assertLess(page.ids.index("voices"), page.ids.index("workspace"))
+        self.assertNotIn("features", page.ids)
+        self.assertFalse({"hero-preview", "voice-nav", "workspace-title"} & set(page.ids))
         self.assertEqual(sum(t["aria-selected"] == "true" for t in page.tabs), 1)
         self.assertEqual([tab["data-screen"] for tab in page.tabs],
-                         ["voices", "audio", "subtitles", "generation", "drafts", "video"])
+                         ["audio", "text", "generation", "drafts", "video", "browser"])
         self.assertEqual(page.tabs[0]["aria-selected"], "true")
-        self.assertIn('<h1 id="hero-title">让声音，<span>顺畅成片</span></h1>', source)
+        self.assertIn('<h1 id="hero-title">让声音 <span>顺畅成片</span></h1>', source)
         self.assertNotIn("data-version", source)
         self.assertNotIn("暂未发布", source)
         self.assertFalse(any("disabled" in item for item in page.downloads))
@@ -93,6 +96,7 @@ class WebsiteChecks(unittest.TestCase):
 
     def test_preview_serves_site_and_module_mime(self):
         for resource, content_type in [("/", "text/html"), ("/app.js", "text/javascript"),
+                                       ("/hero-wave.js", "text/javascript"),
                                        ("/releases.js", "text/javascript"), ("/styles.css", "text/css"),
                                        ("/images/01-audio.png", "image/png")]:
             with self.subTest(resource=resource), urllib.request.urlopen(self.base + resource) as response:
@@ -135,6 +139,7 @@ class WebsiteChecks(unittest.TestCase):
         self.assertEqual(source.count('class="voice-audio"'), 10)
         self.assertEqual(source.count('controls preload="none"'), 10)
         self.assertNotIn("autoplay", source)
+        self.assertNotIn("voice-volume", source)
         for sample in samples:
             path = ROOT / sample["src"]
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), sample["sha256"])
@@ -160,8 +165,9 @@ class WebsiteChecks(unittest.TestCase):
 
     def test_current_screenshot_inventory(self):
         inventory = json.loads((ROOT / "images/screenshots.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(inventory["screens"]), 11)
+        self.assertEqual(len(inventory["screens"]), 12)
         self.assertIn("images/11-video-download.png", [screen["src"] for screen in inventory["screens"]])
+        self.assertIn("images/12-browser.png", [screen["src"] for screen in inventory["screens"]])
         for screen in inventory["screens"]:
             data = (ROOT / screen["src"]).read_bytes()
             self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")

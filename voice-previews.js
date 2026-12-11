@@ -5,27 +5,51 @@ function formatTime(seconds) {
   return `${minutes}:${remainder}`;
 }
 
-function drawWaveform(context, levels, position) {
-  const { width, height } = context.canvas;
-  const stride = width / levels.length;
-  const playedWidth = width * position;
-  context.clearRect(0, 0, width, height);
-  levels.forEach((level, index) => {
-    const x = stride * index;
-    const barWidth = stride * 0.62;
-    const barHeight = Math.max(4, level * height);
-    const y = (height - barHeight) / 2;
-    context.fillStyle = "#b3c4e0";
-    context.fillRect(x, y, barWidth, barHeight);
-    const fillWidth = Math.min(barWidth, playedWidth - x);
-    if (fillWidth > 0) {
-      context.fillStyle = "#315ee9";
-      context.fillRect(x, y, fillWidth, barHeight);
+function smoothEnvelope(levels, duration) {
+  // Average nearby samples over a fixed span of audio, regardless of clip length.
+  const radius = Math.min(levels.length - 1, Math.max(1, Math.round(.24 * (levels.length - 1) / duration)));
+  const totalWeight = (radius + 1) ** 2;
+  return levels.map((_, index) => {
+    let sum = 0;
+    for (let offset = -radius; offset <= radius; offset++) {
+      sum += (levels[index + offset] ?? 0) * (radius + 1 - Math.abs(offset));
     }
+    return sum / totalWeight;
   });
 }
 
-function mountVoiceControls(player, template, pauseOthers, showError) {
+function envelopeAt(levels, position) {
+  const sample = position * (levels.length - 1);
+  const index = Math.floor(sample);
+  const fraction = sample - index;
+  return levels[index] + ((levels[index + 1] ?? levels[index]) - levels[index]) * fraction;
+}
+
+function drawWaveform(context, levels, position, color, highlight) {
+  const { width, height } = context.canvas;
+  const stride = width / levels.length;
+  const playedWidth = width * position;
+  const cursor = position * levels.length - .5;
+  context.clearRect(0, 0, width, height);
+  context.fillStyle = color;
+  levels.forEach((level, index) => {
+    const x = stride * index;
+    const barWidth = stride * 0.62;
+    const glow = highlight ? Math.max(0, 1 - Math.abs(index - cursor) / 2.5) : 0;
+    const barHeight = Math.max(4, level * height * (.8 + glow * (.08 + .12 * level)));
+    const y = (height - barHeight) / 2;
+    context.globalAlpha = .66 + glow * .3;
+    context.fillRect(x, y, barWidth, barHeight);
+    const fillWidth = Math.min(barWidth, playedWidth - x);
+    if (fillWidth > 0) {
+      context.globalAlpha = 1;
+      context.fillRect(x, y, fillWidth, barHeight);
+    }
+  });
+  context.globalAlpha = 1;
+}
+
+function mountVoiceControls(player, card, template, pauseOthers, showError) {
   const controls = template.content.firstElementChild.cloneNode(true);
   controls.setAttribute("aria-labelledby", player.getAttribute("aria-labelledby"));
   const button = controls.querySelector(".voice-play");
@@ -34,11 +58,13 @@ function mountVoiceControls(player, template, pauseOthers, showError) {
   const progress = controls.querySelector(".voice-progress");
   const waveform = controls.querySelector(".voice-waveform");
   const waveCanvas = waveform.getContext("2d");
+  const reducedMotion = waveCanvas && matchMedia("(prefers-reduced-motion: reduce)");
   const elapsedText = controls.querySelector(".voice-elapsed");
   const durationText = controls.querySelector(".voice-duration");
-  const volume = controls.querySelector(".voice-volume-panel input");
   let durationHint = 0;
   let levels = [];
+  let envelope = [];
+  let waveformColor = "";
   let frame = 0;
   let pendingSeek = null;
 
@@ -49,7 +75,19 @@ function mountVoiceControls(player, template, pauseOthers, showError) {
     progress.valueAsNumber = elapsed;
     const played = actualDuration > 0 ? Math.min(elapsed / actualDuration, 1) : 0;
     progress.style.setProperty("--voice-played", `${played * 100}%`);
-    if (levels.length) drawWaveform(waveCanvas, levels, played);
+    if (levels.length) {
+      const highlight = !reducedMotion.matches && !player.paused && !player.ended && !player.error;
+      const fadeIn = Math.min(1, elapsed / .16);
+      const energy = highlight ? (.12 + .88 * envelopeAt(envelope, played)) * fadeIn : 0;
+      drawWaveform(waveCanvas, levels, played, waveformColor, highlight);
+      if (highlight) {
+        card.style.setProperty("--voice-light-position", `${(12 + 76 * played).toFixed(1)}%`);
+      }
+      const intensity = energy.toFixed(3);
+      if (card.style.getPropertyValue("--voice-energy") !== intensity) {
+        card.style.setProperty("--voice-energy", intensity);
+      }
+    }
     const elapsedLabel = formatTime(elapsed);
     const durationLabel = duration > 0 ? formatTime(duration) : "—";
     if (elapsedText.textContent !== elapsedLabel || durationText.textContent !== durationLabel) {
@@ -125,8 +163,6 @@ function mountVoiceControls(player, template, pauseOthers, showError) {
       renderTimeline();
     }
   });
-  volume.addEventListener("input", () => { player.volume = volume.valueAsNumber; });
-  player.addEventListener("volumechange", () => { volume.valueAsNumber = player.volume; });
   player.addEventListener("play", syncButton);
   player.addEventListener("playing", () => { if (!frame) animateProgress(); });
   for (const event of ["pause", "ended", "error"]) {
@@ -141,6 +177,7 @@ function mountVoiceControls(player, template, pauseOthers, showError) {
     player.addEventListener(event, syncDuration);
   }
   player.addEventListener("timeupdate", renderTimeline);
+  reducedMotion?.addEventListener("change", renderTimeline);
 
   player.after(controls);
   player.controls = false;
@@ -150,6 +187,8 @@ function mountVoiceControls(player, template, pauseOthers, showError) {
     durationHint = sample.duration;
     if (waveCanvas && Array.isArray(sample.waveform) && sample.waveform.length) {
       levels = sample.waveform;
+      envelope = smoothEnvelope(levels, sample.duration);
+      waveformColor = getComputedStyle(waveform).color;
       waveform.hidden = false;
       controls.classList.add("has-waveform");
     }
@@ -184,7 +223,7 @@ export function setupVoicePreviews(root) {
       error.hidden = false;
     };
     player.addEventListener("error", showError);
-    if (template) sampleViews.set(player.src, mountVoiceControls(player, template, pauseOthers, showError));
+    if (template) sampleViews.set(player.src, mountVoiceControls(player, card, template, pauseOthers, showError));
   }
   if (sampleViews.size) {
     fetch(new URL("audio/samples.json", import.meta.url))

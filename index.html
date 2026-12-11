@@ -3,29 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8faff">
+  <meta name="theme-color" content="#0a1429">
   <meta name="description" content="SonicKit，面向 Windows 的音频创作工作台。音频剪辑、字幕识别、AI 配音、CapCut 草稿管理与视频下载，在一个工作台中完成">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="SonicKit · 让声音，顺畅成片">
+  <meta property="og:title" content="SonicKit 让声音顺畅成片">
   <meta property="og:description" content="把文案、配音、字幕和草稿，放进同一个工作台">
   <meta property="og:url" content="https://www.sonickit.top/">
-  <meta property="og:image" content="https://www.sonickit.top/images/01-audio.png?v=20261211">
-  <title>SonicKit · 让声音，顺畅成片</title>
+  <meta property="og:image" content="https://www.sonickit.top/images/01-audio.png?v=20261211-plus">
+  <title>SonicKit 让声音顺畅成片</title>
   <link rel="canonical" href="https://www.sonickit.top/">
   <link rel="icon" href="images/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261211-tabs">
-  <script type="module" src="app.js"></script>
-  <script type="module" src="voice-previews.js"></script>
+  <link rel="stylesheet" href="styles.css?v=20261211-preview-sidebar">
+  <script type="module" src="app.js?v=20261211-preview-sidebar"></script>
+  <script type="module" src="voice-previews.js?v=20261211-voice-glow"></script>
+  <script type="module" src="hero-wave.js"></script>
 </head>
 <body id="top">
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
     <symbol id="i-zip" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M9 3v2m0 2v2m0 2v2m0 2v3h3v-3H9Z"/></symbol>
-    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></symbol>
-    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></symbol>
-    <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM7 9h10M7 13h7m-7 4h4"/></symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 6-10 6L2 9l10-6ZM2 13l10 6 10-6M2 17l10 6 10-6"/></symbol>
+    <!-- Sidebar artwork from the desktop client's UiIcons.cs. -->
+    <symbol id="i-sidebar-audio" viewBox="0 0 24 24"><path d="M4 9 V15 M8 5 V19 M12 8 V16 M16 3 V21 M20 9 V15"/></symbol>
+    <symbol id="i-sidebar-text" viewBox="0 0 24 24"><path d="M7 3 H16 Q19 3 19 6 V18 Q19 21 16 21 H7 Q4 21 4 18 V6 Q4 3 7 3 Z M8 9 H15 M8 13 H15 M8 17 H13"/></symbol>
+    <symbol id="i-sidebar-generation" viewBox="0 0 24 24">
+      <path d="M13.82 3.98 C13.05 3.2 11.95 2.75 10.8 2.75 C8.45 2.75 6.55 4.65 6.55 7 V12.5 C6.55 14.85 8.45 16.75 10.8 16.75 C13.15 16.75 15.05 14.85 15.05 12.5 V9.5 M3.25 12.5 C3.25 16.67 6.63 20.05 10.8 20.05 C14.97 20.05 18.35 16.67 18.35 12.5 M10.8 20.05 V22"/>
+      <path fill="currentColor" stroke="none" d="M18.8 2.2 Q19.15 2.2 19.3 2.7 C19.85 4.5 20.6 5.25 22.4 5.8 Q22.9 5.95 22.9 6.3 Q22.9 6.65 22.4 6.8 C20.6 7.35 19.85 8.1 19.3 9.9 Q19.15 10.4 18.8 10.4 Q18.45 10.4 18.3 9.9 C17.75 8.1 17 7.35 15.2 6.8 Q14.7 6.65 14.7 6.3 Q14.7 5.95 15.2 5.8 C17 5.25 17.75 4.5 18.3 2.7 Q18.45 2.2 18.8 2.2 Z"/>
+    </symbol>
+    <symbol id="i-sidebar-draft" viewBox="0 0 24 24"><path d="M17 7.3 V6.8 Q17 5.3 15.5 5.3 H5.4 Q3.8 5.3 3.8 6.9 V7.6 M3.8 16.5 V17.1 Q3.8 18.7 5.4 18.7 H15.5 Q17 18.7 17 17.2 V16.8 M3.8 7.6 L22 18 M3.8 16.5 L22 5.9"/></symbol>
+    <symbol id="i-sidebar-download" viewBox="0 0 24 24"><path d="M12 3 V15 M7 11 L12 16 L17 11 M4 18 V20 Q4 21 5 21 H19 Q20 21 20 20 V18"/></symbol>
+    <symbol id="i-sidebar-browser" viewBox="0 0 24 24"><path d="M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M12 2 A3.8 10 0 1 0 12 22 A3.8 10 0 1 0 12 2 Z M3.07 7.5 Q12 11.1 20.93 7.5 M3.07 16.5 Q12 12.9 20.93 16.5"/></symbol>
     <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2-6-2.5M15 22v-3.4c.1-1-.2-1.7-.7-2.2 2.7-.3 5.5-1.3 5.5-6A4.7 4.7 0 0 0 18.5 7a4.4 4.4 0 0 0-.1-3.4s-1-.3-3.5 1.3a12 12 0 0 0-6.3 0C6.2 3.3 5.2 3.6 5.2 3.6A4.4 4.4 0 0 0 5.1 7a4.7 4.7 0 0 0-1.3 3.3c0 4.7 2.8 5.7 5.5 6-.4.4-.7 1.1-.7 2.2V22"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></symbol>
@@ -41,146 +47,122 @@
           <canvas class="voice-waveform" width="360" height="64" aria-hidden="true" hidden></canvas>
           <input class="voice-progress" type="range" min="0" max="1" step="0.01" value="0" aria-label="播放进度" disabled>
         </div>
-        <div class="voice-times"><span class="voice-elapsed">0:00</span><span class="voice-duration">—</span></div>
+        <div class="voice-times"><span class="voice-elapsed">0:00</span><span aria-hidden="true">/</span><span class="voice-duration">—</span></div>
       </div>
-      <details class="voice-volume">
-        <summary aria-label="音量" title="音量"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l4 4V6l-4 4H4Zm11-1a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg></summary>
-        <div class="voice-volume-panel"><input type="range" min="0" max="1" step="0.05" value="1" aria-label="音量"></div>
-      </details>
     </div>
   </template>
   <a class="skip-link" href="#main">跳到主要内容</a>
 
   <header class="header">
     <nav class="nav wrap" aria-label="主导航">
-      <a class="brand" href="#top" aria-label="SonicKit 首页"><img src="images/icon.svg" width="32" height="32" alt=""><span>SonicKit<span class="brand-dot">.</span></span></a>
-      <div class="nav-links"><a href="#workspace">工作台</a><a href="#voices" id="voice-nav">试听</a><a href="#features">功能</a><a href="#download">下载</a></div>
-      <a class="nav-github" href="https://github.com/ChatTMD/Sonickit" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 SonicKit"><svg class="icon"><use href="#i-github"/></svg><span>GitHub</span><span aria-hidden="true">↗</span></a>
+      <a class="brand" href="#top" aria-label="SonicKit 首页"><img src="images/icon.svg" width="34" height="34" alt="">SonicKit</a>
+      <a class="nav-github" href="https://github.com/ChatTMD/Sonickit" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 SonicKit"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
     </nav>
   </header>
 
   <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="eyebrow"><span class="status-dot" aria-hidden="true"></span>为创作而生的 Windows 工作台</div>
-      <h1 id="hero-title">让声音，<span>顺畅成片</span></h1>
-      <p class="hero-description">把文案、配音、字幕和草稿，<br class="mobile-break">放进同一个工作台</p>
-      <div class="hero-actions">
-        <a class="button button-primary" data-download="exe" href="https://github.com/ChatTMD/Sonickit/releases"><svg class="icon"><use href="#i-download"/></svg><span>下载安装版</span></a>
-        <a class="button button-secondary" data-download="zip" href="https://github.com/ChatTMD/Sonickit/releases"><svg class="icon"><use href="#i-zip"/></svg><span>下载便携版</span></a>
-      </div>
-      <div class="hero-meta"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2.4 7 1.6v5.8H1V2.4Zm7-1L15 .4v7H8v-6ZM1 8.4h6v5.8l-6-.8v-5Zm7 0h7v7l-7-1v-6Z"/></svg>Windows x64</span><span class="meta-separator" aria-hidden="true"></span><span>EXE 安装版 / ZIP 便携版</span></div>
-
-      <div class="workspace" id="workspace">
-        <div class="workspace-bar">
-          <div class="workspace-label"><span class="small-dot" aria-hidden="true"></span><span>一个工作台，<wbr>完整的创作流程</span></div>
-          <div class="screen-tabs" role="tablist" aria-label="音色试听与软件预览">
-            <button id="tab-voices" class="screen-tab" type="button" role="tab" aria-selected="true" aria-controls="voices" data-screen="voices"><svg class="icon"><use href="#i-mic"/></svg>音色试听</button>
-            <button id="tab-audio" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="audio"><svg class="icon"><use href="#i-wave"/></svg>音频剪辑</button>
-            <button id="tab-subtitles" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="subtitles"><svg class="icon"><use href="#i-text"/></svg>字幕识别</button>
-            <button id="tab-generation" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="generation"><svg class="icon"><use href="#i-mic"/></svg>AI 配音</button>
-            <button id="tab-drafts" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="drafts"><svg class="icon"><use href="#i-layers"/></svg>草稿管理</button>
-            <button id="tab-video" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="video"><svg class="icon"><use href="#i-download"/></svg>视频下载</button>
-          </div>
-          <span class="workspace-index" id="screen-index" aria-hidden="true">01 / 06</span>
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas class="hero-wave" id="hero-wave" aria-hidden="true"></canvas>
+      <div class="hero-copy wrap">
+        <h1 id="hero-title">让声音 <span>顺畅成片</span></h1>
+        <ul class="hero-description">
+          <li>音频剪辑</li>
+          <li>字幕识别</li>
+          <li>AI 配音</li>
+          <li>CapCut 草稿</li>
+        </ul>
+        <div class="hero-actions" id="download">
+          <a class="button button-primary" data-download="exe" href="https://github.com/ChatTMD/Sonickit/releases"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>下载安装版</a>
+          <a class="button button-secondary" data-download="zip" href="https://github.com/ChatTMD/Sonickit/releases"><svg class="icon" aria-hidden="true"><use href="#i-zip"/></svg>下载便携版</a>
         </div>
-        <section class="voices" id="voices" role="tabpanel" aria-labelledby="tab-voices" tabindex="0">
-          <div class="section-heading"><h2 id="voices-title">先听见，再选择</h2><p class="section-description">4 种配音模型，10 个内置音色</p></div>
-          <div class="voice-grid">
-            <article class="voice-card">
-              <div class="voice-card-top"><span class="voice-model">Kokoro</span></div>
-              <div class="voice-identity"><div><h3 id="voice-kokoro-xiaoxiao">晓晓</h3><p>中文<span aria-hidden="true"> · </span>女声</p></div></div>
-              <audio class="voice-audio" controls preload="none" src="audio/kokoro-xiaoxiao.wav" aria-labelledby="voice-kokoro-xiaoxiao">你的浏览器不支持音频播放，<a href="audio/kokoro-xiaoxiao.wav">下载试听音频</a></audio>
-              <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
-            </article>
-            <article class="voice-card">
-              <div class="voice-card-top"><span class="voice-model">Kokoro</span></div>
-              <div class="voice-identity"><div><h3 id="voice-kokoro-yunxi">云希</h3><p>中文<span aria-hidden="true"> · </span>男声</p></div></div>
-              <audio class="voice-audio" controls preload="none" src="audio/kokoro-yunxi.wav" aria-labelledby="voice-kokoro-yunxi">你的浏览器不支持音频播放，<a href="audio/kokoro-yunxi.wav">下载试听音频</a></audio>
-              <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
-            </article>
-            <article class="voice-card">
-              <div class="voice-card-top"><span class="voice-model">Kokoro</span></div>
-              <div class="voice-identity"><div><h3 id="voice-kokoro-heart">Heart</h3><p>英语<span aria-hidden="true"> · </span>女声</p></div></div>
-              <audio class="voice-audio" controls preload="none" src="audio/kokoro-heart.wav" aria-labelledby="voice-kokoro-heart">你的浏览器不支持音频播放，<a href="audio/kokoro-heart.wav">下载试听音频</a></audio>
-              <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
-            </article>
-            <article class="voice-card">
-              <div class="voice-card-top"><span class="voice-model">OmniVoice Q8</span></div>
-              <div class="voice-identity"><div><h3 id="voice-omnivoice-female-01">female_01</h3><p>中文<span aria-hidden="true"> · </span>女声</p></div></div>
-              <audio class="voice-audio" controls preload="none" src="audio/omnivoice-female-01.wav" aria-labelledby="voice-omnivoice-female-01">你的浏览器不支持音频播放，<a href="audio/omnivoice-female-01.wav">下载试听音频</a></audio>
-              <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
-            </article>
-            <article class="voice-card">
-              <div class="voice-card-top"><span class="voice-model">OmniVoice Q8</span></div>
-              <div class="voice-identity"><div><h3 id="voice-omnivoice-male-01">male_01</h3><p>中文<span aria-hidden="true"> · </span>男声</p></div></div>
-              <audio class="voice-audio" controls preload="none" src="audio/omnivoice-male-01.wav" aria-labelledby="voice-omnivoice-male-01">你的浏览器不支持音频播放，<a href="audio/omnivoice-male-01.wav">下载试听音频</a></audio>
-              <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
-            </article>
-            <article class="voice-card">
-              <div class="voice-card-top"><span class="voice-model">MOSS-TTS-Nano</span></div>
-              <div class="voice-identity"><div><h3 id="voice-moss-lingyu">Lingyu</h3><p>中文<span aria-hidden="true"> · </span>女声</p></div></div>
-              <audio class="voice-audio" controls preload="none" src="audio/moss-lingyu.wav" aria-labelledby="voice-moss-lingyu">你的浏览器不支持音频播放，<a href="audio/moss-lingyu.wav">下载试听音频</a></audio>
-              <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
-            </article>
-            <article class="voice-card">
-              <div class="voice-card-top"><span class="voice-model">MOSS-TTS-Nano</span></div>
-              <div class="voice-identity"><div><h3 id="voice-moss-xiaoyu">Xiaoyu</h3><p>中文<span aria-hidden="true"> · </span>女声</p></div></div>
-              <audio class="voice-audio" controls preload="none" src="audio/moss-xiaoyu.wav" aria-labelledby="voice-moss-xiaoyu">你的浏览器不支持音频播放，<a href="audio/moss-xiaoyu.wav">下载试听音频</a></audio>
-              <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
-            </article>
-            <article class="voice-card">
-              <div class="voice-card-top"><span class="voice-model">MOSS-TTS-Nano</span></div>
-              <div class="voice-identity"><div><h3 id="voice-moss-junhao">Junhao</h3><p>中文<span aria-hidden="true"> · </span>男声</p></div></div>
-              <audio class="voice-audio" controls preload="none" src="audio/moss-junhao.wav" aria-labelledby="voice-moss-junhao">你的浏览器不支持音频播放，<a href="audio/moss-junhao.wav">下载试听音频</a></audio>
-              <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
-            </article>
-            <article class="voice-card">
-              <div class="voice-card-top"><span class="voice-model">Supertonic3</span></div>
-              <div class="voice-identity"><div><h3 id="voice-supertonic-f1">F1</h3><p>英语<span aria-hidden="true"> · </span>女声</p></div></div>
-              <audio class="voice-audio" controls preload="none" src="audio/supertonic-f1.wav" aria-labelledby="voice-supertonic-f1">你的浏览器不支持音频播放，<a href="audio/supertonic-f1.wav">下载试听音频</a></audio>
-              <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
-            </article>
-            <article class="voice-card">
-              <div class="voice-card-top"><span class="voice-model">Supertonic3</span></div>
-              <div class="voice-identity"><div><h3 id="voice-supertonic-m1">M1</h3><p>英语<span aria-hidden="true"> · </span>男声</p></div></div>
-              <audio class="voice-audio" controls preload="none" src="audio/supertonic-m1.wav" aria-labelledby="voice-supertonic-m1">你的浏览器不支持音频播放，<a href="audio/supertonic-m1.wav">下载试听音频</a></audio>
-              <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
-            </article>
-          </div>
-          <p class="voice-footnote">选自 SonicKit 已有模型的内置音色试听。不同模型及音色的表现各有特点，实际配音效果也会随文本、语言与参数变化</p>
-        </section>
-        <div id="workspace-screens" hidden>
-          <div class="screen-panel" id="screen-panel" role="tabpanel" aria-labelledby="tab-audio" tabindex="0">
-            <button class="screen-zoom" id="screen-zoom" type="button" aria-label="放大音频剪辑界面截图"><img id="screen-image" src="images/01-audio.png?v=20261211" alt="SonicKit 音频剪辑界面，包含文件列表、波形预览与气口剪辑参数" width="1440" height="900" loading="lazy"><span class="expand-hint" aria-hidden="true"><svg class="icon"><use href="#i-expand"/></svg></span></button>
-          </div>
-          <div class="workspace-caption"><p id="screen-caption">看见每一处停顿，保留表达的节奏</p><span>SONICKIT WORKSPACE</span></div>
-        </div>
+        <p class="hero-platform">Windows x64</p>
       </div>
     </section>
 
-    <section class="features wrap" id="features" aria-labelledby="features-title">
-      <div class="section-heading"><div><p class="eyebrow section-eyebrow">LESS SWITCHING. MORE CREATING</p><h2 id="features-title">少一点切换，多一点创作</h2></div><p class="section-description">从一份文案到一段配音，<br>让素材自然衔接下一步</p></div>
-      <div class="feature-grid">
-        <article class="feature"><svg class="feature-icon icon"><use href="#i-wave"/></svg><h3>听感，恰到好处</h3><p>在波形上预览、调整气口，<br>识别并校对字幕，批量转换音视频</p><span class="feature-note">气口剪辑 · 字幕识别 · 格式转换</span></article>
-        <article class="feature"><svg class="feature-icon icon"><use href="#i-mic"/></svg><h3>文字，成为声音</h3><p>选择音色、调整语速与停顿。<br>AI 配音与音色克隆，融入日常创作</p><span class="feature-note">AI 配音 · 音色管理</span></article>
-        <article class="feature"><svg class="feature-icon icon"><use href="#i-layers"/></svg><h3>素材，各就其位</h3><p>整理文案和音频，预览时间线，<br>把配音与文字衔接到 CapCut 草稿</p><span class="feature-note">文案管理 · 音频库 · 草稿导入</span></article>
-        <article class="feature"><svg class="feature-icon icon"><use href="#i-download"/></svg><h3>视频下载</h3><p>粘贴链接直接下载，或先解析再选择分辨率和音轨</p><span class="feature-note">批量解析 · 下载队列</span></article>
+    <section class="voices wrap" id="voices" aria-label="音色试听">
+      <div class="voice-grid">
+        <article class="voice-card">
+          <div class="voice-card-top"><h3 id="voice-kokoro-xiaoxiao">晓晓</h3><span class="voice-model">Kokoro</span></div>
+          <p class="voice-meta">中文<span aria-hidden="true"> · </span>女声</p>
+          <audio class="voice-audio" controls preload="none" src="audio/kokoro-xiaoxiao.wav" aria-labelledby="voice-kokoro-xiaoxiao">你的浏览器不支持音频播放，<a href="audio/kokoro-xiaoxiao.wav">下载试听音频</a></audio>
+          <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
+        </article>
+        <article class="voice-card">
+          <div class="voice-card-top"><h3 id="voice-kokoro-yunxi">云希</h3><span class="voice-model">Kokoro</span></div>
+          <p class="voice-meta">中文<span aria-hidden="true"> · </span>男声</p>
+          <audio class="voice-audio" controls preload="none" src="audio/kokoro-yunxi.wav" aria-labelledby="voice-kokoro-yunxi">你的浏览器不支持音频播放，<a href="audio/kokoro-yunxi.wav">下载试听音频</a></audio>
+          <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
+        </article>
+        <article class="voice-card">
+          <div class="voice-card-top"><h3 id="voice-kokoro-heart">Heart</h3><span class="voice-model">Kokoro</span></div>
+          <p class="voice-meta">英语<span aria-hidden="true"> · </span>女声</p>
+          <audio class="voice-audio" controls preload="none" src="audio/kokoro-heart.wav" aria-labelledby="voice-kokoro-heart">你的浏览器不支持音频播放，<a href="audio/kokoro-heart.wav">下载试听音频</a></audio>
+          <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
+        </article>
+        <article class="voice-card">
+          <div class="voice-card-top"><h3 id="voice-omnivoice-female-01">female_01</h3><span class="voice-model">OmniVoice Q8</span></div>
+          <p class="voice-meta">中文<span aria-hidden="true"> · </span>女声</p>
+          <audio class="voice-audio" controls preload="none" src="audio/omnivoice-female-01.wav" aria-labelledby="voice-omnivoice-female-01">你的浏览器不支持音频播放，<a href="audio/omnivoice-female-01.wav">下载试听音频</a></audio>
+          <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
+        </article>
+        <article class="voice-card">
+          <div class="voice-card-top"><h3 id="voice-omnivoice-male-01">male_01</h3><span class="voice-model">OmniVoice Q8</span></div>
+          <p class="voice-meta">中文<span aria-hidden="true"> · </span>男声</p>
+          <audio class="voice-audio" controls preload="none" src="audio/omnivoice-male-01.wav" aria-labelledby="voice-omnivoice-male-01">你的浏览器不支持音频播放，<a href="audio/omnivoice-male-01.wav">下载试听音频</a></audio>
+          <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
+        </article>
+        <article class="voice-card">
+          <div class="voice-card-top"><h3 id="voice-moss-lingyu">Lingyu</h3><span class="voice-model">MOSS-TTS-Nano</span></div>
+          <p class="voice-meta">中文<span aria-hidden="true"> · </span>女声</p>
+          <audio class="voice-audio" controls preload="none" src="audio/moss-lingyu.wav" aria-labelledby="voice-moss-lingyu">你的浏览器不支持音频播放，<a href="audio/moss-lingyu.wav">下载试听音频</a></audio>
+          <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
+        </article>
+        <article class="voice-card">
+          <div class="voice-card-top"><h3 id="voice-moss-xiaoyu">Xiaoyu</h3><span class="voice-model">MOSS-TTS-Nano</span></div>
+          <p class="voice-meta">中文<span aria-hidden="true"> · </span>女声</p>
+          <audio class="voice-audio" controls preload="none" src="audio/moss-xiaoyu.wav" aria-labelledby="voice-moss-xiaoyu">你的浏览器不支持音频播放，<a href="audio/moss-xiaoyu.wav">下载试听音频</a></audio>
+          <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
+        </article>
+        <article class="voice-card">
+          <div class="voice-card-top"><h3 id="voice-moss-junhao">Junhao</h3><span class="voice-model">MOSS-TTS-Nano</span></div>
+          <p class="voice-meta">中文<span aria-hidden="true"> · </span>男声</p>
+          <audio class="voice-audio" controls preload="none" src="audio/moss-junhao.wav" aria-labelledby="voice-moss-junhao">你的浏览器不支持音频播放，<a href="audio/moss-junhao.wav">下载试听音频</a></audio>
+          <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
+        </article>
+        <article class="voice-card">
+          <div class="voice-card-top"><h3 id="voice-supertonic-f1">F1</h3><span class="voice-model">Supertonic3</span></div>
+          <p class="voice-meta">英语<span aria-hidden="true"> · </span>女声</p>
+          <audio class="voice-audio" controls preload="none" src="audio/supertonic-f1.wav" aria-labelledby="voice-supertonic-f1">你的浏览器不支持音频播放，<a href="audio/supertonic-f1.wav">下载试听音频</a></audio>
+          <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
+        </article>
+        <article class="voice-card">
+          <div class="voice-card-top"><h3 id="voice-supertonic-m1">M1</h3><span class="voice-model">Supertonic3</span></div>
+          <p class="voice-meta">英语<span aria-hidden="true"> · </span>男声</p>
+          <audio class="voice-audio" controls preload="none" src="audio/supertonic-m1.wav" aria-labelledby="voice-supertonic-m1">你的浏览器不支持音频播放，<a href="audio/supertonic-m1.wav">下载试听音频</a></audio>
+          <p class="voice-error" role="status" hidden>音频暂时无法播放，请刷新后重试</p>
+        </article>
       </div>
     </section>
 
-    <section class="download-section" id="download" aria-labelledby="download-title">
-      <div class="download-inner wrap">
-        <div class="download-copy"><img src="images/icon.svg" width="54" height="54" alt="" loading="lazy"><p class="eyebrow">YOUR NEXT CREATION STARTS HERE</p><h2 id="download-title">下一段好声音，<br>从这里开始</h2><p>选择适合你的方式，打开 SonicKit</p></div>
-        <div class="download-options">
-          <a class="download-option" data-download="exe" href="https://github.com/ChatTMD/Sonickit/releases"><span class="package-icon"><svg class="icon"><use href="#i-download"/></svg></span><span class="package-copy"><strong>下载安装版</strong><span>Windows x64 <span aria-hidden="true">·</span> EXE</span></span><svg class="icon package-arrow"><use href="#i-arrow"/></svg></a>
-          <a class="download-option" data-download="zip" href="https://github.com/ChatTMD/Sonickit/releases"><span class="package-icon"><svg class="icon"><use href="#i-zip"/></svg></span><span class="package-copy"><strong>下载便携版</strong><span>解压即用 <span aria-hidden="true">·</span> ZIP</span></span><svg class="icon package-arrow"><use href="#i-arrow"/></svg></a>
-          <a class="release-link" href="https://github.com/ChatTMD/Sonickit/releases" target="_blank" rel="noopener noreferrer">版本记录 <span aria-hidden="true">↗</span></a>
-        </div>
+    <section class="workspace wrap" id="workspace" aria-label="软件功能截图">
+      <div class="screen-tabs" role="tablist" aria-label="软件功能截图">
+        <button id="tab-audio" class="screen-tab" type="button" role="tab" aria-selected="true" aria-controls="screen-panel" data-screen="audio"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-audio"/></svg>音频处理</button>
+        <button id="tab-text" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="text"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-text"/></svg>文案处理</button>
+        <button id="tab-generation" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="generation"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-generation"/></svg>音频生成</button>
+        <button id="tab-drafts" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="drafts"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-draft"/></svg>草稿管理</button>
+        <button id="tab-video" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="video"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-download"/></svg>视频下载</button>
+        <button id="tab-browser" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="browser"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-browser"/></svg>浏览器</button>
+      </div>
+      <div class="screen-panel" id="screen-panel" role="tabpanel" aria-labelledby="tab-audio" tabindex="0">
+        <button class="screen-zoom" id="screen-zoom" type="button" aria-label="放大音频处理界面截图"><img id="screen-image" src="images/01-audio.png?v=20261211-plus" alt="SonicKit 音频处理界面，包含文件列表、波形预览与气口剪辑参数" width="1440" height="900" loading="lazy"><span class="expand-hint" aria-hidden="true"><svg class="icon"><use href="#i-expand"/></svg></span></button>
       </div>
     </section>
   </main>
 
-  <footer class="footer wrap"><a class="brand footer-brand" href="#top"><img src="images/icon.svg" width="24" height="24" alt=""><span>SonicKit<span class="brand-dot">.</span></span></a><p>为每一份灵感，找到声音</p><a href="https://github.com/ChatTMD/Sonickit" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><span class="copyright">© <span id="year">2026</span> SonicKit</span></footer>
+  <footer class="footer wrap">
+    <span>© <span id="year">2026</span> SonicKit</span>
+    <a href="https://github.com/ChatTMD/Sonickit/releases" target="_blank" rel="noopener noreferrer">版本记录 <span aria-hidden="true">↗</span></a>
+  </footer>
 
   <dialog class="lightbox" id="lightbox" aria-label="软件界面大图"><button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭大图"><svg class="icon"><use href="#i-close"/></svg></button><img id="lightbox-image" alt="" width="1440" height="900"></dialog>
   <div class="download-notice" id="download-notice" role="status" aria-live="polite" hidden><p id="notice-message"></p><a href="https://github.com/ChatTMD/Sonickit/releases" target="_blank" rel="noopener noreferrer">打开 GitHub 发行页 ↗</a><button id="notice-close" type="button" aria-label="关闭下载提示"><svg class="icon"><use href="#i-close"/></svg></button></div>

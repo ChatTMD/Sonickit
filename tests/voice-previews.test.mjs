@@ -45,7 +45,7 @@ const players = Array.from({ length: 10 }, () => {
   const notice = { hidden: true };
   const card = { classList: { add: value => classes.add(value), remove: value => classes.delete(value) }, querySelector: () => notice };
   return {
-    ...eventTarget(), classes, notice, paused: true, ended: false, error: null, duration: NaN, currentTime: 0, volume: 1,
+    ...eventTarget(), classes, notice, paused: true, ended: false, error: null, duration: NaN, currentTime: 0,
     seekable: { length: 1, start: () => 0, end: () => Infinity },
     closest: () => card,
     getAttribute: () => "voice-name",
@@ -77,10 +77,6 @@ progress.dispatch("input");
 assert.equal(current.currentTime, 1.27);
 assert.equal(progress.style.get("--voice-played"), "50%");
 assert.equal(progress.getAttribute("aria-valuetext"), "0:01 / 0:02");
-const volume = current.customControls.querySelector(".voice-volume-panel input");
-volume.valueAsNumber = 0.4;
-volume.dispatch("input");
-assert.equal(current.volume, 0.4);
 current.currentTime = current.duration;
 current.ended = true;
 current.dispatch("ended");
@@ -95,4 +91,4 @@ assert.equal(players[2].notice.hidden, false);
 assert.equal(players[2].classes.has("is-playing"), false);
 players[2].play();
 assert.equal(players[2].notice.hidden, true);
-console.log("PASS: exclusive playback, precise seek and timing, volume, end state and error recovery.");
+console.log("PASS: exclusive playback, precise seek and timing, end state and error recovery.");

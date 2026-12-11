@@ -1,20 +1,18 @@
 import { fetchLatest, RELEASES_URL } from "./releases.js";
 
 const screens = {
-  audio: { src: "images/01-audio.png?v=20261211", title: "音频剪辑", alt: "SonicKit 音频剪辑界面，包含文件列表、波形预览与气口剪辑参数", caption: "看见每一处停顿，保留表达的节奏" },
-  subtitles: { src: "images/02-subtitles.png?v=20261211", title: "字幕识别", alt: "SonicKit 字幕识别界面，包含字幕编辑、波形定位与导出入口", caption: "从听见，到看见，字幕与素材相伴" },
-  generation: { src: "images/04-generation.png?v=20261211", title: "AI 配音", alt: "SonicKit AI 配音界面，包含音色选择、朗读参数与音频库", caption: "选择合适的声音，让文字自然表达" },
-  drafts: { src: "images/10-draft-import.png?v=20261211", title: "草稿管理", alt: "SonicKit 草稿音频导入界面，包含音频库、导入参数与 CapCut 时间线", caption: "把配音与文字，放进故事的时间线" },
-  video: { src: "images/11-video-download.png?v=20261211", title: "视频下载", alt: "SonicKit 视频下载解析界面，展示演示视频的标题、文案、分辨率和音轨选项", caption: "粘贴视频链接，直接下载或解析后选择画质与音轨" }
+  audio: { src: "images/01-audio.png?v=20261211-plus", title: "音频处理", alt: "SonicKit 音频处理界面，包含文件列表、波形预览与气口剪辑参数" },
+  text: { src: "images/03-copywriting.png?v=20261211-plus", title: "文案处理", alt: "SonicKit 文案处理界面，包含文案列表、日期与正文编辑区" },
+  generation: { src: "images/04-generation.png?v=20261211-plus", title: "音频生成", alt: "SonicKit 音频生成界面，包含音色选择、朗读参数与音频库" },
+  drafts: { src: "images/10-draft-import.png?v=20261211-plus", title: "草稿管理", alt: "SonicKit 草稿音频导入界面，包含音频库、导入参数与 CapCut 时间线" },
+  video: { src: "images/11-video-download.png?v=20261211-plus", title: "视频下载", alt: "SonicKit 视频下载解析界面，展示演示视频的标题、文案、分辨率和音轨选项" },
+  browser: { src: "images/12-browser.png?v=20261211-plus", title: "浏览器", alt: "SonicKit 内嵌浏览器首页，包含搜索框和浏览器工具栏" }
 };
 const tabs = [...document.querySelectorAll("[data-screen]")];
 const image = document.getElementById("screen-image");
 const panel = document.getElementById("screen-panel");
 const zoom = document.getElementById("screen-zoom");
-const voicePanel = document.getElementById("voices");
-const screenshotPanel = document.getElementById("workspace-screens");
-const voiceTab = document.getElementById("tab-voices");
-let activeScreen = "voices";
+let activeScreen = tabs[0].dataset.screen;
 let selection = 0;
 
 async function selectScreen(tab) {
@@ -22,31 +20,20 @@ async function selectScreen(tab) {
   const ticket = ++selection;
   if (key === activeScreen) return;
   const screen = screens[key];
-  if (screen) {
-    const preload = new Image();
-    preload.src = screen.src;
-    try { await preload.decode(); } catch { return; }
-    if (ticket !== selection) return;
+  const preload = new Image();
+  preload.src = screen.src;
+  try { await preload.decode(); } catch { return; }
+  if (ticket !== selection) return;
 
-    image.src = screen.src;
-    image.alt = screen.alt;
-    panel.setAttribute("aria-labelledby", tab.id);
-    zoom.setAttribute("aria-label", `放大${screen.title}界面截图`);
-    document.getElementById("screen-caption").textContent = screen.caption;
-    if (!voicePanel.hidden) {
-      for (const player of voicePanel.querySelectorAll(".voice-audio")) {
-        if (!player.paused) player.pause();
-      }
-    }
-  }
+  image.src = screen.src;
+  image.alt = screen.alt;
+  panel.setAttribute("aria-labelledby", tab.id);
+  zoom.setAttribute("aria-label", `放大${screen.title}界面截图`);
   activeScreen = key;
   for (const item of tabs) {
     const selected = item === tab;
     item.setAttribute("aria-selected", String(selected)); item.tabIndex = selected ? 0 : -1;
   }
-  voicePanel.hidden = Boolean(screen);
-  screenshotPanel.hidden = !screen;
-  document.getElementById("screen-index").textContent = `${String(tabs.indexOf(tab) + 1).padStart(2, "0")} / ${String(tabs.length).padStart(2, "0")}`;
 }
 for (const tab of tabs) {
   tab.addEventListener("click", () => selectScreen(tab));
@@ -60,15 +47,12 @@ for (const tab of tabs) {
     event.preventDefault(); tabs[index].focus(); selectScreen(tabs[index]);
   });
 }
-document.getElementById("voice-nav").addEventListener("click", () => selectScreen(voiceTab));
-window.addEventListener("hashchange", () => {
-  if (window.location.hash === "#voices") selectScreen(voiceTab);
-});
 
 const lightbox = document.getElementById("lightbox");
 zoom.addEventListener("click", () => {
   const largeImage = document.getElementById("lightbox-image");
-  largeImage.src = image.src; largeImage.alt = image.alt;
+  largeImage.src = image.src;
+  largeImage.alt = image.alt;
   lightbox.showModal();
 });
 document.getElementById("lightbox-close").addEventListener("click", () => lightbox.close());

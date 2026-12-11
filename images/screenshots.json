@@ -1,72 +1,78 @@
 {
   "captured": "2026-12-11",
-  "theme": "云雾白",
+  "theme": "SonicKit PLUS",
   "assembly_sha256": "48e2600c31a631c5255b80c7128b9cabc6ad26ea271c19f8d6c54fdac1fa02ef",
-  "method": "SonicKit v0.15 development assembly rendered with an isolated demo workspace and no saved account.",
+  "method": "SonicKit v0.15 development assembly rendered offscreen with the SonicKit PLUS theme, isolated demo data and a signed-out account.",
   "screens": [
     {
       "src": "images/01-audio.png",
-      "sha256": "47501d3382249d2402fb84c1c423b1036de0cc3fc4f6d9ea40bb2c6e0f6a676d",
+      "sha256": "07fa7ddf37e618f90012eade60eb3383e650d1f4288f8759d3abe8aca1b5c0f5",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/02-subtitles.png",
-      "sha256": "97f38128b2adf6357d4d6f2075f59ac391073b7b2717c7b8c96eaf6bb276e8ec",
+      "sha256": "cd0db236907a03f196f36bbb3b49c89e71e694548f372fdb3f8d31aae1f4d325",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/03-copywriting.png",
-      "sha256": "8c6159e66d2c1b012fca6bbb654bda88fb477909b56490ff2c0048302a120951",
+      "sha256": "e90328c710b7469285a1c12b3256066b5b1b40a016dccfa135a95047e639e3ae",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/04-generation.png",
-      "sha256": "748410e1967af1dabbdc8ab002521ccd706994dd0e5817116fee1b98418f95e2",
+      "sha256": "728f7ba88b29e1339b985da94a28164ff9e61ebff58cf8480b00c1e900ed0e47",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/05-drafts.png",
-      "sha256": "0492ab474eed8453041ca51538009973d0b0765b13421998ed22482c78b5c4d8",
+      "sha256": "13e313e0ce38fba33f387476a46d9a1b5e0faa04acdd70c27970b520f7f87509",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/06-timeline.png",
-      "sha256": "30778e97e36a4e465bb8a3e69ae331b70baa9f03ddeff64522a985251afd3d39",
+      "sha256": "6048aed16c55a151719ae2eb76865757dc9e480e892c4f0ee82728105f50c615",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/07-lan.png",
-      "sha256": "17e2e2c2e397e527ea9f406b5760dfe2953da3d48fc97c814ae4110231e83ac0",
+      "sha256": "81f281007f0222d18dd8dc976ccb5f0197187c81e976e9649e83c8b617101a1b",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/08-models.png",
-      "sha256": "833807f30da0e4f1af9ba04b915b0eb65c120d36714815881c57055571ddb8ac",
+      "sha256": "9016017150381456740bc2b2946a7ebaa9524840e305a782a2a27df9fedbaac7",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/09-settings.png",
-      "sha256": "58c0c3f031670056a95cb8334ac5a7888864acee1b496f5e44d20993b6457386",
+      "sha256": "dc524888d2740aaa49c9a99c13272217778dee920781a060335de69759a85455",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/10-draft-import.png",
-      "sha256": "71d2af1752997341dc422776550a74c53685491be621e2992e9aa72649b7c79b",
+      "sha256": "2207c582ac854200f88eb74d11f21f49d998dfaff396f81f1fb90ba04d18e666",
       "width": 1440,
       "height": 900
     },
     {
       "src": "images/11-video-download.png",
-      "sha256": "2b996af6c2e18676255160f1c271500803c1d13a50e3a75b55820c52a30d9627",
+      "sha256": "4b7b67344bda608caffd6ccf58a517f1efb44d733e2d4aeb7cde6e229d0ce7dd",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "src": "images/12-browser.png",
+      "sha256": "7ddf310aac73c32ffc417006ea670e419ab52e50b5461cf7b35cba21851def4b",
       "width": 1440,
       "height": 900
     }
