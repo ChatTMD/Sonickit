@@ -8,6 +8,7 @@
 *.rst
 *.adoc
 *.asciidoc
+!/README.md
 README*.txt
 CHANGELOG*.txt
 CHANGES*.txt

@@ -80,14 +80,14 @@ class WebsiteChecks(unittest.TestCase):
                 self.assertIn(ref[1:], page.ids)
             else:
                 self.assertTrue((ROOT / urlsplit(ref).path).is_file(), ref)
-        readme = ROOT / "README.md"
-        if readme.is_file():
-            for image in re.findall(r'(?:!\[[^\]]*\]\(|src=")(images/[^)"\s]+)', readme.read_text(encoding="utf-8-sig")):
-                self.assertTrue((ROOT / image).is_file(), image)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8-sig")
+        for image in re.findall(r'(?:!\[[^\]]*\]\(|src=")(images/[^)"\s]+)', readme):
+            self.assertTrue((ROOT / image).is_file(), image)
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         for image in re.findall(r'src: "(images/[^"]+)"', app):
             image = urlsplit(image).path
             self.assertTrue((ROOT / image).is_file())
+            self.assertIn(image, readme)
         self.assertIn("https://www.sonickit.top/", source)
         self.assertNotIn("api.sonickit.top", app)
 
