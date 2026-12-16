@@ -226,6 +226,7 @@ export function setupVoicePreviews(root) {
     if (template) sampleViews.set(player.src, mountVoiceControls(player, card, template, pauseOthers, showError));
   }
   if (sampleViews.size) {
+    // Draw the initial waveforms without downloading all audio clips.
     fetch(new URL("audio/samples.json", import.meta.url))
       .then(response => response.json())
       .then(samples => {
