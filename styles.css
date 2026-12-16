@@ -95,6 +95,7 @@ p, h1, h2, h3 { margin: 0; }
 .nav-tools[open] summary .icon { transform: rotate(180deg); }
 .tools-panel {
   position: absolute;
+  width: max-content;
   top: 100%;
   right: -12px;
   padding: 5px;
@@ -103,19 +104,37 @@ p, h1, h2, h3 { margin: 0; }
   background: #12213e;
   box-shadow: 0 12px 36px #030a1c66;
 }
-.tools-panel a {
+.tool-row, .tool-download, .tool-action {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 12px;
-  padding: 11px;
-  border-radius: 10px;
   white-space: nowrap;
+}
+.tool-row {
+  position: relative;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
   font-size: 15px;
 }
-.tools-panel a:is(:hover, :focus-visible) { background: var(--surface-raised); }
+.tool-download { gap: 10px; }
+.tool-download::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+.tool-row:is(:hover, :focus-within) { background: var(--surface-raised); }
 .tools-panel small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
-.tools-panel .icon:first-child { width: 24px; height: 24px; color: var(--blue); }
-.tools-panel .icon:last-child { width: 16px; height: 16px; color: var(--muted); }
+.tool-action {
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tool-action .icon { width: 16px; height: 16px; }
+.tool-download .tool-action { margin-left: 6px; background: #dbe6ff; color: #13244b; }
+.tool-download:is(:hover, :focus-visible) .tool-action { background: white; }
+.tool-github { position: relative; z-index: 1; border: 1px solid #92ade55c; }
+.tool-github:is(:hover, :focus-visible) { background: #ffffff18; }
 
 .hero {
   position: relative;
@@ -546,6 +565,13 @@ p, h1, h2, h3 { margin: 0; }
   .voice-times { font-size: 10px; }
   .screen-panel { border-radius: 12px; }
   .footer { padding-block: 10px; }
+}
+@media (max-width: 460px) {
+  .tool-row { display: block; }
+  .tool-download { display: grid; grid-template-columns: 36px auto; gap: 12px 10px; }
+  .tool-download .tool-action { grid-column: 1 / -1; width: calc(50% - 4px); margin-left: 0; }
+  .tool-action { min-height: 40px; }
+  .tool-github { position: absolute; bottom: 12px; right: 12px; width: calc(50% - 16px); }
 }
 @media (max-width: 360px) {
   .wrap { width: calc(100% - 24px); }
