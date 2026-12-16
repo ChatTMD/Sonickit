@@ -1,7 +1,15 @@
-import { fetchLatest, RELEASES_URL } from "./releases.js";
+import { fetchLatest, fetchBarroxDownload, RELEASES_URL } from "./releases.js?v=20261216-barrox";
 
 const tools = document.getElementById("nav-tools");
 const toolsTrigger = document.getElementById("tools-trigger");
+tools.addEventListener("toggle", async () => {
+  if (!tools.open) return;
+  // Keep the verified ZIP link usable during lookup and when GitHub is unavailable.
+  try {
+    const url = await fetchBarroxDownload();
+    if (url) document.getElementById("barrox-download").href = url;
+  } catch { /* Use the bundled link. */ }
+}, { once: true });
 tools.addEventListener("pointerenter", event => {
   if (event.pointerType === "mouse") tools.open = true;
 });
