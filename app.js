@@ -1,5 +1,25 @@
 import { fetchLatest, RELEASES_URL } from "./releases.js";
 
+const tools = document.getElementById("nav-tools");
+const toolsTrigger = document.getElementById("tools-trigger");
+tools.addEventListener("pointerenter", event => {
+  if (event.pointerType === "mouse") tools.open = true;
+});
+tools.addEventListener("pointerleave", event => {
+  if (event.pointerType === "mouse" && !tools.matches(":has(a:focus-visible)")) tools.open = false;
+});
+tools.addEventListener("focusout", event => {
+  if (!tools.contains(event.relatedTarget)) tools.open = false;
+});
+window.addEventListener("pointerdown", event => {
+  if (!tools.contains(event.target)) tools.open = false;
+});
+window.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !tools.open) return;
+  if (tools.contains(document.activeElement)) toolsTrigger.focus();
+  tools.open = false;
+});
+
 const screens = {
   audio: { src: "images/01-audio.png?v=20261211-plus", title: "音频处理", alt: "SonicKit 音频处理界面，包含文件列表、波形预览与气口剪辑参数" },
   text: { src: "images/03-copywriting.png?v=20261211-plus", title: "文案处理", alt: "SonicKit 文案处理界面，包含文案列表、日期与正文编辑区" },
