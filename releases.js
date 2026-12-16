@@ -30,19 +30,33 @@ export function parseRelease(data) {
   return result;
 }
 
-export async function fetchLatest(fetcher = globalThis.fetch) {
+async function fetchRelease(api, fetcher) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetcher(LATEST_API, {
+    const response = await fetcher(api, {
       headers: { Accept: "application/vnd.github+json" },
       signal: controller.signal,
       cache: "no-store",
       credentials: "omit"
     });
     if (!response.ok) throw new Error("release-unavailable");
-    const release = parseRelease(await response.json());
-    if (!release) throw new Error("invalid-release");
-    return release;
+    return await response.json();
   } finally { clearTimeout(timeout); }
+}
+
+export async function fetchLatest(fetcher = globalThis.fetch) {
+  const release = parseRelease(await fetchRelease(LATEST_API, fetcher));
+  if (!release) throw new Error("invalid-release");
+  return release;
+}
+
+export async function fetchBarroxDownload(fetcher = globalThis.fetch) {
+  const data = await fetchRelease("https://api.github.com/repos/ChatTMD/Barrox/releases/latest", fetcher);
+  const tag = data?.tag_name;
+  if (!/^v\d+(?:\.\d+){1,3}$/.test(tag) || data.draft || data.prerelease || !Array.isArray(data.assets)) return null;
+  const name = `Barrox-${tag}-win-x64.zip`;
+  const url = `https://github.com/ChatTMD/Barrox/releases/download/${tag}/${name}`;
+  return data.assets.some(asset => asset.name === name && asset.state === "uploaded" &&
+    asset.size > 0 && asset.browser_download_url === url) ? url : null;
 }
