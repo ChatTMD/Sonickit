@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /tools/
-Disallow: /tests/
+
 Sitemap: https://www.sonickit.top/sitemap.xml
