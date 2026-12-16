@@ -3,6 +3,7 @@ const context = canvas.getContext("2d");
 
 if (context) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  // Layer heights and amplitudes are fractions of the hero canvas height.
   const layers = [
     { base: .63, amplitude: .37, peak: .73, phase: .5, speed: .35, color: "105, 127, 244" },
     { base: .72, amplitude: .35, peak: .19, phase: 2.1, speed: .51, color: "95, 109, 235" },
