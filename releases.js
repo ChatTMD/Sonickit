@@ -51,12 +51,12 @@ export async function fetchLatest(fetcher = globalThis.fetch) {
   return release;
 }
 
-export async function fetchBarroxDownload(fetcher = globalThis.fetch) {
-  const data = await fetchRelease("https://api.github.com/repos/ChatTMD/Barrox/releases/latest", fetcher);
+export async function fetchApolloDownload(fetcher = globalThis.fetch) {
+  const data = await fetchRelease("https://api.github.com/repos/ChatTMD/Apollo/releases/latest", fetcher);
   const tag = data?.tag_name;
   if (!/^v\d+(?:\.\d+){1,3}$/.test(tag) || data.draft || data.prerelease || !Array.isArray(data.assets)) return null;
-  const name = `Barrox-${tag}-win-x64.zip`;
-  const url = `https://github.com/ChatTMD/Barrox/releases/download/${tag}/${name}`;
+  const name = `Apollo-${tag}-win-x64.zip`;
+  const url = `https://github.com/ChatTMD/Apollo/releases/download/${tag}/${name}`;
   return data.assets.some(asset => asset.name === name && asset.state === "uploaded" &&
     asset.size > 0 && asset.browser_download_url === url) ? url : null;
 }

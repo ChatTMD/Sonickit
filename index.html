@@ -13,8 +13,8 @@
   <title>SonicKit 让声音顺畅成片</title>
   <link rel="canonical" href="https://www.sonickit.top/">
   <link rel="icon" href="images/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261216-barrox">
-  <script type="module" src="app.js?v=20261216-barrox"></script>
+  <link rel="stylesheet" href="styles.css?v=20261216-apollo">
+  <script type="module" src="app.js?v=20261216-apollo"></script>
   <script type="module" src="voice-previews.js?v=20261211-voice-glow"></script>
   <script type="module" src="hero-wave.js"></script>
 </head>
@@ -56,19 +56,19 @@
   <header class="header">
     <nav class="nav wrap" aria-label="主导航">
       <a class="brand" href="#top" aria-label="SonicKit 首页"><img src="images/icon.svg" width="34" height="34" alt="">SonicKit</a>
-      <details class="nav-tools" id="nav-tools">
-        <summary id="tools-trigger">其他工具<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <div class="tools-panel">
+      <div class="nav-tools" id="nav-tools">
+        <button type="button" id="tools-trigger" aria-expanded="false" aria-controls="tools-panel">其他工具<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="tools-panel" id="tools-panel" inert>
           <div class="tool-row">
-            <a id="barrox-download" class="tool-download" href="https://github.com/ChatTMD/Barrox/releases/download/v0.1.0/Barrox-v0.1.0-win-x64.zip" download aria-label="下载 Barrox（Windows x64 ZIP）">
-              <img src="images/Barrox.png" width="36" height="36" alt="">
-              <span><strong>Barrox</strong><small>调节显示器亮度，切换刷新率</small></span>
+            <a id="apollo-download" class="tool-download" href="https://github.com/ChatTMD/Apollo/releases/download/v0.1.1/Apollo-v0.1.1-win-x64.zip" download aria-label="下载 Apollo（Windows x64 ZIP）">
+              <img src="images/Apollo.png" width="36" height="36" alt="">
+              <span><strong>Apollo</strong><small>调节显示器亮度，切换刷新率</small></span>
               <span class="tool-action"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>下载</span>
             </a>
-            <a class="tool-action tool-github" href="https://github.com/ChatTMD/Barrox" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 Barrox"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+            <a class="tool-action tool-github" href="https://github.com/ChatTMD/Apollo" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 Apollo"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
           </div>
         </div>
-      </details>
+      </div>
       <a class="nav-github" href="https://github.com/ChatTMD/Sonickit" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 SonicKit"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
     </nav>
   </header>

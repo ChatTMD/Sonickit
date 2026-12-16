@@ -1,31 +1,37 @@
-import { fetchLatest, fetchBarroxDownload, RELEASES_URL } from "./releases.js?v=20261216-barrox";
+import { fetchLatest, fetchApolloDownload, RELEASES_URL } from "./releases.js?v=20261216-apollo";
 
 const tools = document.getElementById("nav-tools");
 const toolsTrigger = document.getElementById("tools-trigger");
-tools.addEventListener("toggle", async () => {
-  if (!tools.open) return;
-  // Keep the verified ZIP link usable during lookup and when GitHub is unavailable.
-  try {
-    const url = await fetchBarroxDownload();
-    if (url) document.getElementById("barrox-download").href = url;
-  } catch { /* Use the bundled link. */ }
-}, { once: true });
+const toolsPanel = document.getElementById("tools-panel");
+let toolsLoaded = false;
+
+function showTools(open) {
+  toolsTrigger.setAttribute("aria-expanded", String(open));
+  toolsPanel.inert = !open;
+  if (!open || toolsLoaded) return;
+  toolsLoaded = true;
+  fetchApolloDownload().then(url => {
+    if (url) document.getElementById("apollo-download").href = url;
+  }).catch(() => { /* Keep the bundled release link. */ });
+}
+
+toolsTrigger.addEventListener("click", () => showTools(toolsPanel.inert));
 tools.addEventListener("pointerenter", event => {
-  if (event.pointerType === "mouse") tools.open = true;
+  if (event.pointerType === "mouse") showTools(true);
 });
 tools.addEventListener("pointerleave", event => {
-  if (event.pointerType === "mouse" && !tools.matches(":has(a:focus-visible)")) tools.open = false;
+  if (event.pointerType === "mouse" && !tools.matches(":has(a:focus-visible)")) showTools(false);
 });
 tools.addEventListener("focusout", event => {
-  if (!tools.contains(event.relatedTarget)) tools.open = false;
+  if (!tools.contains(event.relatedTarget)) showTools(false);
 });
 window.addEventListener("pointerdown", event => {
-  if (!tools.contains(event.target)) tools.open = false;
+  if (!tools.contains(event.target)) showTools(false);
 });
 window.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || !tools.open) return;
+  if (event.key !== "Escape" || toolsPanel.inert) return;
   if (tools.contains(document.activeElement)) toolsTrigger.focus();
-  tools.open = false;
+  showTools(false);
 });
 
 const screens = {

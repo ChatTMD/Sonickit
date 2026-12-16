@@ -76,7 +76,7 @@ p, h1, h2, h3 { margin: 0; }
   white-space: nowrap;
 }
 .brand img { border-radius: 10px; }
-.nav-tools summary, .nav-github {
+#tools-trigger, .nav-github {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -86,14 +86,17 @@ p, h1, h2, h3 { margin: 0; }
   white-space: nowrap;
   transition: color .18s;
 }
-.nav-tools[open] summary, .nav-github:hover { color: #fff; }
+#tools-trigger[aria-expanded="true"], .nav-github:hover { color: #fff; }
 .nav-github .icon { width: 18px; height: 18px; }
 .nav-tools { position: relative; margin-left: auto; }
-.nav-tools summary { cursor: pointer; list-style: none; gap: 5px; }
-.nav-tools summary::-webkit-details-marker { display: none; }
-.nav-tools summary .icon { width: 15px; height: 15px; transition: transform .18s; }
-.nav-tools[open] summary .icon { transform: rotate(180deg); }
+#tools-trigger { cursor: pointer; border: 0; background: none; padding: 0; gap: 5px; }
+#tools-trigger .icon { width: 15px; height: 15px; transition: transform .18s; }
+#tools-trigger[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .tools-panel {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .18s ease, visibility 0s linear .18s;
   position: absolute;
   width: max-content;
   top: 100%;
@@ -103,6 +106,12 @@ p, h1, h2, h3 { margin: 0; }
   border-radius: 15px;
   background: #12213e;
   box-shadow: 0 12px 36px #030a1c66;
+}
+#tools-trigger[aria-expanded="true"] + .tools-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
 }
 .tool-row, .tool-download, .tool-action {
   display: flex;
