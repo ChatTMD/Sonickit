@@ -1,11 +1,10 @@
-import { fetchRepository, fetchLatest, fetchToolRelease, fetchDownloadCounts } from "./releases.js";
+import { fetchMirror, fetchRepository, fetchLatest, fetchToolRelease, fetchDownloadCounts } from "./releases.js";
 
 import products from "./products.json" with { type: "json" };
 
 const APPS = Object.keys(products);
 const KEY = "catalog:v1";
-const PUBLIC_INTERVAL = 20 * 60;
-const LIFETIME = 60 * 60;
+const LIFETIME = 24 * 60 * 60;
 const DEFAULT_TTL = 60;
 
 function retryTime(headers, now) {
@@ -17,7 +16,7 @@ function retryTime(headers, now) {
 
 // Only Cron has an upstream fetcher. Neither the URL nor headers come from a visitor.
 function githubClient(token, budget) {
-  let remaining = token ? 40 : 16; // Leave room for KV and stay below the free subrequest limit.
+  let remaining = 40; // Leave room for KV and stay below the free subrequest limit.
   return async (url, options) => {
     if (remaining-- <= 0) throw new Error("sync-budget-exhausted");
     const response = await fetch(url, {
@@ -26,7 +25,7 @@ function githubClient(token, budget) {
       headers: {
         Accept: "application/vnd.github+json",
         "User-Agent": "SonicKit-Web",
-        ...(token ? { Authorization: "Bearer " + token } : {})
+        Authorization: "Bearer " + token
       }
     });
     if (response.status === 401) remaining = 0;
@@ -38,13 +37,8 @@ function githubClient(token, budget) {
   };
 }
 
-async function syncCatalog(event, env) {
-  const token = env.GITHUB_TOKEN?.trim();
-  if (!token && env.PUBLIC_SYNC !== "true") throw new Error("Missing GITHUB_TOKEN secret");
-  if (!env.CATALOG) throw new Error("Missing CATALOG KV binding");
-  // Cron is the sole writer. Remember cooldowns across Worker isolates.
-  const key = token ? "retry:authenticated" : "retry:public";
-  if (await env.CATALOG.get(key, "json") > Date.now()) return;
+export async function collectCatalog(token) {
+  if (!token) throw new Error("Missing GITHUB_TOKEN secret");
   const budget = { retryAt: 0 };
   const github = githubClient(token, budget);
   const apps = {};
@@ -71,22 +65,34 @@ async function syncCatalog(event, env) {
     }
   }
 
-  const next = Math.max(budget.retryAt, token ? 0 : Date.now() + PUBLIC_INTERVAL * 1000);
-  if (next) {
-    await env.CATALOG.put(key, JSON.stringify(next), {
-      expirationTtl: Math.max(60, Math.ceil((next - Date.now()) / 1000))
-    });
-  }
-  // Keep the last verified snapshot during a quota outage, never extend its age.
-  if (budget.retryAt && !Object.values(apps).every(item => item.release && item.counts)) {
-    const last = await env.CATALOG.get(KEY, "json");
-    if (last?.apps && Date.now() - last.updatedAt < LIFETIME * 1000) return;
-  }
+  return { apps, retryAt: budget.retryAt };
+}
 
-  // Publish the four applications atomically. Reject delayed collections.
-  const updatedAt = event.scheduledTime;
-  if (Date.now() - updatedAt >= 120000) throw new Error("sync-expired");
-  await env.CATALOG.put(KEY, JSON.stringify({ updatedAt, apps }), { expirationTtl: LIFETIME });
+async function syncCatalog(event, env) {
+  const token = env.GITHUB_TOKEN?.trim();
+  if (!token && env.PUBLIC_SYNC !== "true") throw new Error("Missing GITHUB_TOKEN secret");
+  if (!env.CATALOG) throw new Error("Missing CATALOG KV binding");
+  // A public mirror is built on GitHub using the workflow's temporary token.
+  // Workers without an API secret only need one static file, regardless of traffic.
+  const key = "retry:authenticated";
+  let data;
+  if (token && !(await env.CATALOG.get(key, "json") > Date.now())) {
+    const { apps, retryAt } = await collectCatalog(token);
+    if (retryAt) {
+      await env.CATALOG.put(key, JSON.stringify(retryAt), {
+        expirationTtl: Math.max(60, Math.ceil((retryAt - Date.now()) / 1000))
+      });
+    }
+    if (!retryAt || Object.values(apps).every(item => item.release && item.counts)) {
+      data = { updatedAt: event.scheduledTime, apps };
+    }
+  }
+  if (env.PUBLIC_SYNC === "true" && (!data || !Object.values(data.apps).some(app => app.release))) {
+    data = await fetchMirror();
+  }
+  if (!data) return;
+  if (Date.now() - event.scheduledTime >= 120000) throw new Error("sync-expired");
+  await env.CATALOG.put(KEY, JSON.stringify(data), { expirationTtl: LIFETIME });
 }
 
 function unavailable() {

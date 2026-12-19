@@ -9,7 +9,7 @@ binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
 [vars]
-# Only the scheduled Worker may read public metadata without a configured token.
+# Cron can use the GitHub Actions snapshot without a runtime API token.
 PUBLIC_SYNC = "true"
 
 [triggers]

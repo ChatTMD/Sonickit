@@ -1,0 +1,26 @@
+name: Update public app catalog
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,27,47 * * * *"
+permissions:
+  contents: write
+concurrency:
+  group: public-app-catalog
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'ChatTMD/Sonickit' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Publish verified metadata to catalog-data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/catalog.mjs

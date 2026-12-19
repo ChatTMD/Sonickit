@@ -100,7 +100,7 @@ footer a { gap: 6px; }
 .sonickit { --accent: #b6a1ff; }
 .apollo { --accent: #ffb374; }
 .barrox { --accent: #63dfd7; }
-.stele { --accent: #fadb7a; }
+.stele { --accent: #fadb7a; --icon-scale: 1.1; --icon-radius: 0; }
 .stele .screen-zoom { background: linear-gradient(135deg, #423929, #222128); }
 .card {
   --pad: clamp(18px, 1.86vw, 26px);
@@ -147,7 +147,7 @@ footer a { gap: 6px; }
 .cover { width: 100%; height: auto; }
 .cover img, .app-icon img { width: 100%; height: 100%; object-fit: cover; }
 .card .cover { aspect-ratio: 2; }
-.app-icon img { object-fit: contain; }
+.app-icon img { object-fit: contain; scale: var(--icon-scale, 1); }
 .card .cover { border-radius: 21px 21px 0 0; }
 .card::before, .details::after {
   position: absolute;
@@ -159,7 +159,7 @@ footer a { gap: 6px; }
 .card:hover::before, .card:focus-within::before { border-color: #ffffff50; }
 .identity, .summary, .actions { margin-inline: var(--pad); }
 .identity { gap: 12px; align-items: flex-end; margin-top: -36px; }
-.app-icon { flex: none; width: 72px; height: 72px; border-radius: 24%; filter: drop-shadow(0 3px 4px #0006); }
+.app-icon { flex: none; width: 72px; height: 72px; border-radius: var(--icon-radius, 24%); filter: drop-shadow(0 3px 4px #0006); }
 .stars, .category, .download-count { display: inline-flex; align-items: center; font-size: 13px; line-height: 21px; margin-bottom: 1px; }
 .category { color: var(--accent); white-space: nowrap; }
 .stars { position: relative; z-index: 1; gap: 5px; color: var(--muted); font-variant-numeric: tabular-nums; }

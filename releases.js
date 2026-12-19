@@ -120,7 +120,35 @@ export async function fetchDownloadCounts(app, fetcher) {
   return counts;
 }
 
-// Only the loopback preview uses the Python metadata routes. Public pages read one snapshot.
+// The mirror contains public metadata only. Validate repository, tag and filenames
+// again before exposing any links from the independently updated data branch.
+export async function fetchMirror() {
+  const response = await fetch("https://raw.githubusercontent.com/ChatTMD/Sonickit/catalog-data/catalog.json", {
+    credentials: "omit", redirect: "error", signal: AbortSignal.timeout(8000)
+  });
+  if (!response.ok) throw new Error("mirror-unavailable");
+  return validateMirror(await response.json());
+}
+
+export function validateMirror({ updatedAt, apps }) {
+  if (!Number.isSafeInteger(updatedAt) || updatedAt > Date.now() + 60000 ||
+      Date.now() - updatedAt >= 86400000) throw new Error("mirror-expired");
+  for (const [name, config] of Object.entries(products)) {
+    const { release, counts, stars } = apps[name];
+    const tag = release.version;
+    if (!/^v\d+(?:\.\d+){1,3}$/.test(tag) || !Number.isSafeInteger(stars) || stars < 0 ||
+        !Number.isSafeInteger(counts.total) || counts.total < 0) throw new Error("invalid-metadata");
+    const base = "https://github.com/ChatTMD/" + config.repo + "/releases/download/" + tag + "/";
+    const version = tag.slice(1);
+    const names = config.kind ? { [config.kind]: [config.kind === "exe" ? name + ".exe" : name + "-" + tag + "-win-x64.zip"] }
+      : { exe: ["SonicKit-Setup.exe", "SonicKit-" + version + ".exe"], zip: ["SonicKit-" + version + ".zip"] };
+    for (const kind of ["exe", "zip"]) {
+      if (release[kind] && !names[kind]?.some(file => release[kind] === base + file)) throw new Error("invalid-download");
+    }
+  }
+  return { updatedAt, apps };
+}
+
 export async function loadCatalog(apps) {
   if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) {
     const response = await fetch("/api/catalog", {
@@ -130,6 +158,8 @@ export async function loadCatalog(apps) {
     return (await response.json()).apps;
   }
 
+  // A running preview can predate a newly registered product.
+  try { return (await fetchMirror()).apps; } catch { /* offline mirror: use loopback cache */ }
   const local = (api, options) => fetch(api.replace("https://api.github.com/repos/ChatTMD/", "/api/github/"), options);
   return Object.fromEntries(await Promise.all(apps.map(async app => {
     const [repo, latest, history] = await Promise.allSettled([
