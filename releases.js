@@ -1,5 +1,3 @@
-export const REPOSITORY = "https://github.com/ChatTMD/Sonickit";
-export const RELEASES_URL = `${REPOSITORY}/releases`;
 export const LATEST_API = "https://api.github.com/repos/ChatTMD/Sonickit/releases/latest";
 
 /** Only uploaded application packages from this repository qualify, never source archives. */
@@ -7,14 +5,14 @@ export function parseRelease(data) {
   if (!data || data.draft || data.prerelease || !Array.isArray(data.assets)) return null;
   const version = String(data.tag_name || "").replace(/^[vV]/, "");
   if (!/^\d+\.\d+(?:\.\d+){0,2}$/.test(version)) return null;
-  const result = { version: `v${version}`, exe: null, zip: null };
+  const result = { version: `v${version}`, exe: null, zip: null, sizes: {} };
   const filenames = {
     exe: ["SonicKit-Setup.exe", `SonicKit-${version}.exe`],
     zip: [`SonicKit-${version}.zip`]
   };
   for (const [kind, names] of Object.entries(filenames)) {
     for (const name of names) {
-      const asset = data.assets.find(item => item.name === name && item.state === "uploaded" && item.size > 0);
+      const asset = data.assets.find(item => item?.name === name && isUpload(item));
       if (!asset) continue;
       try {
         const url = new URL(asset.browser_download_url);
@@ -22,6 +20,7 @@ export function parseRelease(data) {
         if (url.protocol === "https:" && url.hostname === "github.com" && !url.port &&
             !url.username && !url.password && !url.search && !url.hash && url.pathname === expectedPath) {
           result[kind] = url.href;
+          result.sizes[kind] = asset.size;
           break;
         }
       } catch { /* A malformed asset never becomes a download link. */ }
@@ -30,9 +29,17 @@ export function parseRelease(data) {
   return result;
 }
 
-async function fetchRelease(api, fetcher) {
+function isUpload(asset) {
+  return asset?.state === "uploaded" && Number.isSafeInteger(asset.size) && asset.size > 0;
+}
+
+export function formatSize(bytes) {
+  return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
+}
+
+async function fetchGitHub(api, fetcher) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
+  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const response = await fetcher(api, {
       headers: { Accept: "application/vnd.github+json" },
@@ -40,23 +47,94 @@ async function fetchRelease(api, fetcher) {
       cache: "no-store",
       credentials: "omit"
     });
-    if (!response.ok) throw new Error("release-unavailable");
-    return await response.json();
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return { data: await response.json(), hasNext: /rel="next"/.test(response.headers?.get("Link")) };
   } finally { clearTimeout(timeout); }
 }
 
-export async function fetchLatest(fetcher = globalThis.fetch) {
-  const release = parseRelease(await fetchRelease(LATEST_API, fetcher));
+function repoAPI(app) {
+  if (!["SonicKit", "Apollo", "Barrox", "Stele"].includes(app)) throw new Error("unknown-app");
+  return "https://api.github.com/repos/ChatTMD/" + (app === "SonicKit" ? "Sonickit" : app);
+}
+
+export async function fetchRepository(app, fetcher) {
+  const { data } = await fetchGitHub(repoAPI(app), fetcher);
+  if (data.private !== false) throw new Error("not-public");
+  return data;
+}
+
+export async function fetchLatest(fetcher) {
+  const release = parseRelease((await fetchGitHub(LATEST_API, fetcher)).data);
   if (!release) throw new Error("invalid-release");
   return release;
 }
 
-export async function fetchApolloDownload(fetcher = globalThis.fetch) {
-  const data = await fetchRelease("https://api.github.com/repos/ChatTMD/Apollo/releases/latest", fetcher);
+export async function fetchToolRelease(tool, fetcher) {
+  if (tool !== "Apollo" && tool !== "Barrox" && tool !== "Stele") return null;
+  const { data } = await fetchGitHub(`${repoAPI(tool)}/releases/latest`, fetcher);
   const tag = data?.tag_name;
-  if (!/^v\d+(?:\.\d+){1,3}$/.test(tag) || data.draft || data.prerelease || !Array.isArray(data.assets)) return null;
-  const name = `Apollo-${tag}-win-x64.zip`;
-  const url = `https://github.com/ChatTMD/Apollo/releases/download/${tag}/${name}`;
-  return data.assets.some(asset => asset.name === name && asset.state === "uploaded" &&
-    asset.size > 0 && asset.browser_download_url === url) ? url : null;
+  if (typeof tag !== "string" || !/^v\d+(?:\.\d+){1,3}$/.test(tag) || data.draft || data.prerelease || !Array.isArray(data.assets)) return null;
+  const kind = tool === "Stele" ? "exe" : "zip";
+  const name = kind === "exe" ? "Stele.exe" : `${tool}-${tag}-win-x64.zip`;
+  const url = `https://github.com/ChatTMD/${tool}/releases/download/${tag}/${name}`;
+  const asset = data.assets.find(item => item?.name === name && isUpload(item) && item.browser_download_url === url);
+  return { version: tag, [kind]: asset ? url : null, sizes: { [kind]: asset?.size } };
+}
+
+// Count uploaded files across public releases independently of the current package naming scheme.
+// GitHub's automatic source archives are separate from the assets array.
+export async function fetchDownloadCounts(app, fetcher) {
+  const base = `${repoAPI(app)}/releases?per_page=100`;
+  const counts = { exe: null, zip: null, total: null };
+  const seen = new Set();
+  const incomplete = new Set();
+  for (let page = 1; ; page++) {
+    const { data, hasNext } = await fetchGitHub(`${base}&page=${page}`, fetcher);
+    if (!Array.isArray(data)) throw new Error("invalid-history");
+    for (const release of data) {
+      if (release?.draft) continue;
+      if (!Array.isArray(release?.assets)) throw new Error("invalid-history");
+      for (const asset of release.assets) {
+        if (typeof asset?.name !== "string") throw new Error("invalid-asset");
+        const kind = /\.(exe|zip)$/i.exec(asset.name)?.[1].toLowerCase();
+        if (!kind || !isUpload(asset) || /^source code\.zip$/i.test(asset.name)) continue;
+        // Publishing a release during pagination can shift the same asset onto the next page.
+        const id = asset.id ?? asset.browser_download_url;
+        if (id != null && seen.has(id)) continue;
+        if (id != null) seen.add(id);
+        const count = asset.download_count;
+        if (!Number.isSafeInteger(count) || count < 0) {
+          incomplete.add(kind);
+          continue;
+        }
+        counts[kind] = (counts[kind] ?? 0) + count;
+        counts.total = (counts.total ?? 0) + count;
+      }
+    }
+    if (!hasNext) break;
+  }
+  // A missing count is different from a file that has never been downloaded.
+  for (const kind of incomplete) counts[kind] = counts.total = null;
+  return counts;
+}
+
+// Only the loopback preview uses the Python metadata routes. Public pages read one snapshot.
+export async function loadCatalog(apps) {
+  if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) {
+    const response = await fetch("/api/catalog", {
+      credentials: "omit", signal: AbortSignal.timeout(10000), redirect: "error"
+    });
+    if (!response.ok) throw new Error("catalog-unavailable");
+    return (await response.json()).apps;
+  }
+
+  const local = (api, options) => fetch(api.replace("https://api.github.com/repos/ChatTMD/", "/api/github/"), options);
+  return Object.fromEntries(await Promise.all(apps.map(async app => {
+    const [repo, latest, history] = await Promise.allSettled([
+      apps.length > 1 ? fetchRepository(app, local) : null,
+      app === "SonicKit" ? fetchLatest(local) : fetchToolRelease(app, local),
+      fetchDownloadCounts(app, local)
+    ]);
+    return [app, { stars: repo.value?.stargazers_count, release: latest.value, counts: history.value }];
+  })));
 }
