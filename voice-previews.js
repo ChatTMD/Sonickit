@@ -52,6 +52,7 @@ function drawWaveform(context, levels, position, color, highlight) {
 function mountVoiceControls(player, card, template, pauseOthers, showError) {
   const controls = template.content.firstElementChild.cloneNode(true);
   controls.setAttribute("aria-labelledby", player.getAttribute("aria-labelledby"));
+  controls.toggleAttribute("data-samples", true);
   const button = controls.querySelector(".voice-play");
   const playIcon = controls.querySelector(".voice-play-icon");
   const pauseIcon = controls.querySelector(".voice-pause-icon");
@@ -145,6 +146,7 @@ function mountVoiceControls(player, card, template, pauseOthers, showError) {
 
     // A static host can return the full WAV even for a Range request.
     pendingSeek = target;
+    controls.toggleAttribute("data-seeking", true);
     renderTimeline();
     try {
       const response = await fetch(player.src);
@@ -159,10 +161,17 @@ function mountVoiceControls(player, card, template, pauseOthers, showError) {
     } catch (error) {
       if (error.name !== "AbortError") showError();
     } finally {
+      controls.toggleAttribute("data-seeking", false);
       pendingSeek = null;
       renderTimeline();
     }
   });
+  const buffering = () => controls.toggleAttribute("data-buffering", !player.paused && player.readyState < 3);
+  player.addEventListener("waiting", buffering);
+  player.addEventListener("play", buffering);
+  for (const event of ["playing", "canplay", "pause", "ended", "error", "abort"]) {
+    player.addEventListener(event, () => controls.toggleAttribute("data-buffering", false));
+  }
   player.addEventListener("play", syncButton);
   player.addEventListener("playing", () => { if (!frame) animateProgress(); });
   for (const event of ["pause", "ended", "error"]) {
@@ -184,6 +193,8 @@ function mountVoiceControls(player, card, template, pauseOthers, showError) {
   player.hidden = true;
   syncDuration();
   return sample => {
+    controls.toggleAttribute("data-samples", false);
+    if (!sample) return;
     durationHint = sample.duration;
     if (waveCanvas && Array.isArray(sample.waveform) && sample.waveform.length) {
       levels = sample.waveform;
@@ -227,7 +238,7 @@ export function setupVoicePreviews(root) {
   }
   if (sampleViews.size) {
     // Draw the initial waveforms without downloading all audio clips.
-    fetch(new URL("audio/samples.json", import.meta.url))
+    fetch(new URL("audio/samples.json", import.meta.url), { signal: AbortSignal.timeout(10000) })
       .then(response => response.json())
       .then(samples => {
         for (const sample of samples) {
@@ -236,7 +247,8 @@ export function setupVoicePreviews(root) {
           sampleViews.get(src)?.(sample);
         }
       })
-      .catch(() => { /* The audio element supplies its own duration as soon as it loads. */ });
+      .catch(() => { /* The audio element supplies its own duration as soon as it loads. */ })
+      .finally(() => { for (const ready of sampleViews.values()) ready(); });
   }
   return players;
 }

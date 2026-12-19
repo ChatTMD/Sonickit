@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0e15">
+  <meta name="description" content="卸载软件，管理自启动项，用面积图找出占空间的大文件和文件夹。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Stele · 系统工具 - SonicKit Web">
+  <meta property="og:description" content="卸载软件，管理自启动项，用面积图找出占空间的大文件和文件夹。">
+  <meta property="og:url" content="https://www.sonickit.top/stele">
+  <meta property="og:image" content="https://www.sonickit.top/images/cover-stele.png">
+  <title>SonicKit Web</title>
+  <link rel="canonical" href="https://www.sonickit.top/stele">
+  <link rel="icon" href="favicon.ico?v=skyhorse" sizes="16x16 32x32 48x48 64x64">
+  <link rel="icon" href="images/sonickit-web-192.png?v=skyhorse" type="image/png" sizes="192x192">
+  <link rel="icon" href="images/sonickit-web.svg?v=skyhorse" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="images/sonickit-web-192.png?v=skyhorse">
+  <link rel="stylesheet" href="styles.css?v=store19">
+  <script type="module" src="app.js?v=store19"></script>
+</head>
+<body id="top">
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-zip" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M9 3v2m0 2v2m0 2v2m0 2v3h3v-3H9Z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2-6-2.5M15 22v-3.4c.1-1-.2-1.7-.7-2.2 2.7-.3 5.5-1.3 5.5-6A4.7 4.7 0 0 0 18.5 7a4.4 4.4 0 0 0-.1-3.4s-1-.3-3.5 1.3a12 12 0 0 0-6.3 0C6.2 3.3 5.2 3.6 5.2 3.6A4.4 4.4 0 0 0 5.1 7a4.7 4.7 0 0 0-1.3 3.3c0 4.7 2.8 5.7 5.5 6-.4.4-.7 1.1-.7 2.2V22"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header>
+    <nav class="wrap nav" aria-label="主导航">
+      <a class="brand" href="./"><img src="images/sonickit-web.svg?v=skyhorse" width="32" height="32" alt="">SonicKit Web</a>
+      <a class="github" href="https://github.com/ChatTMD/Stele" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg>GitHub<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </nav>
+  </header>
+
+  <main class="wrap" id="main">
+    <a class="back" href="./"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回</a>
+    <section class="product stele" data-app="Stele" aria-labelledby="title">
+      <span class="cover art-frame" aria-busy="true"><img src="images/cover-stele.png" alt=""></span>
+      <div class="product-info">
+        <span class="app-icon art-frame" aria-busy="true"><img width="72" height="72" alt=""></span>
+        <div>
+          <h1 id="title">Stele <span class="version" data-version>—</span></h1>
+          <span class="platform"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>Windows 10 / 11 &nbsp;·&nbsp; x64</span>
+        </div>
+      </div>
+      <p>卸载软件，管理自启动项，用面积图找出占空间的大文件和文件夹。</p>
+      <div class="downloads" id="download">
+        <div class="download-option">
+          <span class="download-count" title="GitHub 所有发行版 EXE 累计下载量"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-count="exe">—</span></span>
+          <a class="button primary" data-download="exe" href="https://github.com/ChatTMD/Stele/releases/latest/download/Stele.exe" aria-label="下载 Stele EXE"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>下载 EXE <span data-size="exe">—</span></a>
+        </div>
+      </div>
+    </section>
+
+    <div class="overview">
+      <section class="workspace stele" id="workspace" aria-label="软件预览">
+        <h2>软件预览</h2>
+        <div class="screen-tabs" role="tablist" aria-label="软件预览">
+          <button id="tab-folders" class="screen-tab" type="button" role="tab" aria-selected="true" aria-controls="screen-panel" data-screen="folders" data-src="images/stele-folders.png" data-alt="Stele 大文件夹分析示例，Windows 目录带有系统标记和盾牌">大文件夹</button>
+          <button id="tab-files" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="files" data-src="images/stele-files.png" data-alt="Stele 大文件分析示例，区块面积代表文件大小">大文件</button>
+        </div>
+        <div class="screen-panel" id="screen-panel" role="tabpanel" aria-labelledby="tab-folders" tabindex="0">
+          <button class="screen-zoom art-frame" aria-busy="true" id="screen-zoom" type="button" aria-label="放大大文件夹分析截图"><span class="screen-status" role="status" hidden></span><img id="screen-image" alt=""><span class="expand-hint" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-expand"/></svg></span></button>
+        </div>
+      </section>
+      <section class="features">
+        <h2>主要功能</h2>
+        <dl>
+          <dt>磁盘空间分析</dt>
+          <dd>选择磁盘，在全盘、软件和文件视图之间切换。区块越大，所用空间越多。点击「其余文件」可以按文件夹查看。</dd>
+          <dt>软件管理</dt>
+          <dd>按名称、发布者或目录查找软件，查看安装位置和估算大小。支持卸载已安装的软件，也能识别部分便携软件。</dd>
+          <dt>自启动管理</dt>
+          <dd>勾选或取消勾选即可启用或禁用自启动项。筛选无效项目，核对目标路径后再删除。</dd>
+        </dl>
+        <h2>开始使用</h2>
+        <p>下载后直接运行 Stele.exe，在「软件卸载」中选择「详情」。带盾牌的系统目录受保护。删除普通文件夹前请核对路径，操作会同时删除其中未在图中统计的内容。</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <span>© <span id="year">2026</span> ChatTMD</span>
+    <a href="https://github.com/ChatTMD/Stele/releases" target="_blank" rel="noopener noreferrer">版本记录<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </footer>
+  <dialog class="lightbox" id="lightbox" aria-label="软件界面大图"><button class="lightbox-close" id="lightbox-close" type="button" aria-label="关闭大图"><svg class="icon"><use href="#i-close"/></svg></button><button id="actual-size" type="button" aria-label="按原始尺寸查看" aria-pressed="false"><img id="lightbox-image" alt=""></button></dialog>
+</body>
+</html>
