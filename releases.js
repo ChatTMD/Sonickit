@@ -123,11 +123,17 @@ export async function fetchDownloadCounts(app, fetcher) {
 // The mirror contains public metadata only. Validate repository, tag and filenames
 // again before exposing any links from the independently updated data branch.
 export async function fetchMirror() {
-  const response = await fetch("https://raw.githubusercontent.com/ChatTMD/Sonickit/catalog-data/catalog.json", {
-    credentials: "omit", redirect: "error", signal: AbortSignal.timeout(8000)
-  });
-  if (!response.ok) throw new Error("mirror-unavailable");
-  return validateMirror(await response.json());
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch("https://raw.githubusercontent.com/ChatTMD/Sonickit/catalog-data/catalog.json", {
+      credentials: "omit", redirect: "error", signal: controller.signal
+    });
+    if (!response.ok) throw new Error("mirror-unavailable");
+    return validateMirror(await response.json());
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export function validateMirror({ updatedAt, apps }) {

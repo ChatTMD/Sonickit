@@ -1,4 +1,4 @@
-import { fetchMirror, fetchRepository, fetchLatest, fetchToolRelease, fetchDownloadCounts } from "./releases.js";
+import { fetchMirror, validateMirror, fetchRepository, fetchLatest, fetchToolRelease, fetchDownloadCounts } from "./releases.js";
 
 import products from "./products.json" with { type: "json" };
 
@@ -88,11 +88,30 @@ async function syncCatalog(event, env) {
     }
   }
   if (env.PUBLIC_SYNC === "true" && (!data || !Object.values(data.apps).some(app => app.release))) {
-    data = await fetchMirror();
+    data = await readPublicFile();
   }
   if (!data) return;
   if (Date.now() - event.scheduledTime >= 120000) throw new Error("sync-expired");
   await env.CATALOG.put(KEY, JSON.stringify(data), { expirationTtl: LIFETIME });
+}
+
+// A single verified public file is shared by Cron and cold edge caches.
+// This reader never contacts the GitHub REST API or uses credentials.
+let pendingFile;
+let validUntil = 0;
+async function readPublicFile() {
+  if (!pendingFile || Date.now() >= validUntil) {
+    validUntil = Date.now() + 60000;
+    pendingFile = fetchMirror().catch(async error => {
+      console.warn("raw snapshot", error.message);
+      const response = await fetch("https://cdn.jsdelivr.net/gh/ChatTMD/Sonickit@catalog-data/catalog.json", {
+        redirect: "error"
+      });
+      if (!response.ok) return null;
+      return validateMirror(await response.json());
+    }).catch(() => null);
+  }
+  return pendingFile;
 }
 
 function unavailable() {
@@ -117,7 +136,13 @@ export default {
     try {
       snapshot = await env.CATALOG.get(KEY, "json");
     } catch {
-      return unavailable();
+      snapshot = null;
+    }
+    let source = "kv";
+    if (env.PUBLIC_SYNC === "true" && (!APPS.some(name => snapshot?.apps?.[name]?.release?.version)
+        || Date.now() - snapshot.updatedAt >= LIFETIME * 1000)) {
+      snapshot = await readPublicFile();
+      source = "mirror";
     }
     if (!snapshot?.apps || !Number.isSafeInteger(snapshot.updatedAt)) return unavailable();
     const age = Math.ceil((Date.now() - snapshot.updatedAt) / 1000);
@@ -125,6 +150,7 @@ export default {
     const ttl = Math.min(DEFAULT_TTL, LIFETIME - age);
     const result = Response.json(snapshot, { headers: {
       "Cache-Control": "public, max-age=" + ttl + ", must-revalidate",
+      "X-Catalog-Source": source,
       "X-Content-Type-Options": "nosniff"
     } });
     ctx.waitUntil(cache.put(url.href, result.clone()));
