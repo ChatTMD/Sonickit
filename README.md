@@ -58,6 +58,6 @@
 
 版本、大小和下载链接跟随 GitHub 最新正式发行版。首页合计所有公开发行版的 EXE 和 ZIP 下载次数，详情页按文件类型显示。数据缺失时显示「—」，Stele 仍可直接下载最新正式版的 `Stele.exe`，其他工具的下载按钮可打开 GitHub 最新发行页。
 
-1. 将仓库连接到 Cloudflare Workers，保留根目录的 `wrangler.toml`、`worker.js`、`releases.js` 、`products.json` 和 `.assetsignore`。部署命令使用 `npx wrangler@latest deploy`，Wrangler 可[自动创建 KV](https://developers.cloudflare.com/workers/wrangler/configuration/#automatic-provisioning) 并绑定为 `CATALOG`。
-2. 创建仅可读取公开仓库的 [GitHub 细粒度令牌](https://github.com/settings/personal-access-tokens/new)，在 Worker 的「设置 → 变量和机密」中添加名为 `GITHUB_TOKEN` 的 [Secret](https://developers.cloudflare.com/workers/configuration/secrets/)，保存并部署。令牌只保存在 Cloudflare 后台。
-3. 有令牌时每两分钟同步。无令牌且启用 `PUBLIC_SYNC` 时，每 20 分钟最多发起一轮公开查询。遇到限流按响应头暂停，已有数据最多保留一小时。网页只读 `/api/catalog`。首次同步后打开该路径，核对 `updatedAt` 和 `apps` 中四个软件的数据。只部署静态文件不会运行同步任务。
+1. GitHub Actions 每 20 分钟计划采集一次公开数据。使用工作流临时令牌，变更时更新 [统计文件](https://github.com/ChatTMD/Sonickit/blob/catalog-data/catalog.json)，数据不变时每 6 小时更新一次时间戳。
+2. Cloudflare Worker 每两分钟检查一次统计文件，访客通过 [目录接口](https://www.sonickit.top/api/catalog) 读取共享缓存。可选配只读的 `GITHUB_TOKEN` 让 Worker 直接查询 GitHub。
+3. 同步遇到限流时保留已验证的数据，超过 24 小时不再展示。下载按钮仍可使用。
