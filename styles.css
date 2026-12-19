@@ -101,6 +101,7 @@ footer a { gap: 6px; }
 .apollo { --accent: #ffb374; }
 .barrox { --accent: #63dfd7; }
 .stele { --accent: #fadb7a; --icon-scale: 1.1; --image-radius: 0; }
+.product.stele .cover img { object-position: center 23%; }
 .stele .screen-zoom { background: linear-gradient(135deg, #423929, #222128); }
 .card {
   --pad: clamp(18px, 1.86vw, 26px);
