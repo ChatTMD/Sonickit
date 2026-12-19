@@ -1,0 +1,67 @@
+{
+  "updatedAt": 1797642407847,
+  "apps": {
+    "SonicKit": {
+      "stars": 2,
+      "release": {
+        "version": "v0.15",
+        "exe": "https://github.com/ChatTMD/Sonickit/releases/download/v0.15/SonicKit-Setup.exe",
+        "zip": "https://github.com/ChatTMD/Sonickit/releases/download/v0.15/SonicKit-0.15.zip",
+        "sizes": {
+          "exe": 53718002,
+          "zip": 53415392
+        }
+      },
+      "counts": {
+        "exe": 2,
+        "zip": 6,
+        "total": 8
+      }
+    },
+    "Apollo": {
+      "stars": 0,
+      "release": {
+        "version": "v0.1.2",
+        "zip": "https://github.com/ChatTMD/Apollo/releases/download/v0.1.2/Apollo-v0.1.2-win-x64.zip",
+        "sizes": {
+          "zip": 443099
+        }
+      },
+      "counts": {
+        "exe": null,
+        "zip": 12,
+        "total": 12
+      }
+    },
+    "Barrox": {
+      "stars": 0,
+      "release": {
+        "version": "v0.11",
+        "zip": "https://github.com/ChatTMD/Barrox/releases/download/v0.11/Barrox-v0.11-win-x64.zip",
+        "sizes": {
+          "zip": 11828346
+        }
+      },
+      "counts": {
+        "exe": null,
+        "zip": 12,
+        "total": 12
+      }
+    },
+    "Stele": {
+      "stars": 0,
+      "release": {
+        "version": "v0.1",
+        "exe": "https://github.com/ChatTMD/Stele/releases/download/v0.1/Stele.exe",
+        "sizes": {
+          "exe": 969728
+        }
+      },
+      "counts": {
+        "exe": 3,
+        "zip": null,
+        "total": 3
+      }
+    }
+  }
+}
