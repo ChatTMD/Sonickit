@@ -21,7 +21,7 @@ function githubClient(token, budget) {
     if (remaining-- <= 0) throw new Error("sync-budget-exhausted");
     const response = await fetch(url, {
       signal: options.signal,
-      redirect: "error",
+      redirect: "manual",
       headers: {
         Accept: "application/vnd.github+json",
         "User-Agent": "SonicKit-Web",
@@ -105,7 +105,7 @@ async function readPublicFile() {
     pendingFile = fetchMirror().catch(async error => {
       console.warn("raw snapshot", error.message);
       const response = await fetch("https://cdn.jsdelivr.net/gh/ChatTMD/Sonickit@catalog-data/catalog.json", {
-        redirect: "error"
+        redirect: "manual"
       });
       if (!response.ok) return null;
       return validateMirror(await response.json());
@@ -129,7 +129,9 @@ export default {
     }
 
     const cache = caches.default;
-    const hit = await cache.match(url.href);
+    // The zone may override cache TTLs. Bound reuse even after a failed rollout.
+    const cacheKey = url.href + "?minute=" + Math.floor(Date.now() / 60000);
+    const hit = await cache.match(cacheKey);
     if (hit) return hit;
 
     let snapshot;
@@ -153,7 +155,7 @@ export default {
       "X-Catalog-Source": source,
       "X-Content-Type-Options": "nosniff"
     } });
-    ctx.waitUntil(cache.put(url.href, result.clone()));
+    ctx.waitUntil(cache.put(cacheKey, result.clone()));
     return result;
   }
 };

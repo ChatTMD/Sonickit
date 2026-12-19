@@ -127,7 +127,7 @@ export async function fetchMirror() {
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
     const response = await fetch("https://raw.githubusercontent.com/ChatTMD/Sonickit/catalog-data/catalog.json", {
-      credentials: "omit", redirect: "error", signal: controller.signal
+      credentials: "omit", redirect: "manual", signal: controller.signal
     });
     if (!response.ok) throw new Error("mirror-unavailable");
     return validateMirror(await response.json());
@@ -157,11 +157,24 @@ export function validateMirror({ updatedAt, apps }) {
 
 export async function loadCatalog(apps) {
   if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) {
-    const response = await fetch("/api/catalog", {
-      credentials: "omit", signal: AbortSignal.timeout(10000), redirect: "error"
-    });
-    if (!response.ok) throw new Error("catalog-unavailable");
-    return (await response.json()).apps;
+    let current;
+    try {
+      const response = await fetch("/api/catalog", {
+        credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(5000), redirect: "error"
+      });
+      if (response.ok) current = (await response.json()).apps;
+    } catch { /* Use the independently published static file below. */ }
+    if (current && apps.every(app => current[app]?.release?.version)) return current;
+    try {
+      const backup = (await fetchMirror()).apps;
+      for (const app of apps) {
+        if (current?.[app]?.release?.version) backup[app] = current[app];
+      }
+      return backup;
+    } catch {
+      if (current) return current;
+      throw new Error("catalog-unavailable");
+    }
   }
 
   // A running preview can predate a newly registered product.
