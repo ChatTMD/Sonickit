@@ -100,7 +100,7 @@ footer a { gap: 6px; }
 .sonickit { --accent: #b6a1ff; }
 .apollo { --accent: #ffb374; }
 .barrox { --accent: #63dfd7; }
-.stele { --accent: #fadb7a; --icon-scale: 1.1; --icon-radius: 0; }
+.stele { --accent: #fadb7a; --icon-scale: 1.1; --image-radius: 0; }
 .stele .screen-zoom { background: linear-gradient(135deg, #423929, #222128); }
 .card {
   --pad: clamp(18px, 1.86vw, 26px);
@@ -159,7 +159,16 @@ footer a { gap: 6px; }
 .card:hover::before, .card:focus-within::before { border-color: #ffffff50; }
 .identity, .summary, .actions { margin-inline: var(--pad); }
 .identity { gap: 12px; align-items: flex-end; margin-top: -36px; }
-.app-icon { flex: none; width: 72px; height: 72px; border-radius: var(--icon-radius, 24%); filter: drop-shadow(0 3px 4px #0006); }
+.app-icon {
+  --icon-radius: 24%;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--image-radius, var(--icon-radius));
+  filter: drop-shadow(0 3px 4px #0006);
+}
+/* Keep the loading shape independent of the artwork's clipping mask. */
+.app-icon::after, .app-icon .icon-letter { border-radius: var(--icon-radius); }
 .stars, .category, .download-count { display: inline-flex; align-items: center; font-size: 13px; line-height: 21px; margin-bottom: 1px; }
 .category { color: var(--accent); white-space: nowrap; }
 .stars { position: relative; z-index: 1; gap: 5px; color: var(--muted); font-variant-numeric: tabular-nums; }
