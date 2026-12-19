@@ -1,0 +1,17 @@
+{
+  "SonicKit": {
+    "repo": "Sonickit", "icon": "images/SonicKitIcon-256.png"
+  },
+  "Apollo": {
+    "repo": "Apollo", "icon": "assets/Apollo.png", "kind": "zip",
+    "backup": "b76b37b204f14da387991c5a3b477e4549e22206"
+  },
+  "Barrox": {
+    "repo": "Barrox", "icon": "assets/barrox.svg", "kind": "zip",
+    "backup": "beb45e861b181b945211447231a524a71b700cc1"
+  },
+  "Stele": {
+    "repo": "Stele", "icon": "assets/stele.png", "kind": "exe",
+    "backup": "f2b54e18071b73962711a19920cd94003d48c1d0"
+  }
+}

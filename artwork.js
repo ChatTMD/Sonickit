@@ -1,16 +1,5 @@
-// Paths are relative to each repository's default branch, including filename case.
-const icons = {
-  SonicKit: "images/SonicKitIcon-256.png",
-  Apollo: "assets/Apollo.png",
-  Barrox: "assets/barrox.svg",
-  Stele: "images/stele.png"
-};
+import products from "./products.json" with { type: "json" };
 
-// Last verified revisions for the two apps without bundled copies.
-const backups = {
-  Apollo: "b76b37b204f14da387991c5a3b477e4549e22206",
-  Barrox: "beb45e861b181b945211447231a524a71b700cc1"
-};
 const requests = new Map();
 
 async function decode(src) {
@@ -33,13 +22,12 @@ async function decode(src) {
 }
 
 // Recheck HEAD on each page visit, reuse the same URL for tabs and enlarged views.
-export function loadArtwork(app, file = icons[app]) {
-  if (app === "Stele") return decode(file);
+export function loadArtwork(app, file = products[app].icon) {
   const key = app + "/" + file;
   if (requests.has(key)) return requests.get(key);
   const url = `https://raw.githubusercontent.com/ChatTMD/${app}/HEAD/${file}?v=${Date.now()}`;
-  const fallback = app === "SonicKit" ? file
-    : `https://cdn.jsdelivr.net/gh/ChatTMD/${app}@${backups[app]}/${file}`;
+  const fallback = !products[app].backup ? file
+    : `https://cdn.jsdelivr.net/gh/ChatTMD/${app}@${products[app].backup}/${file}`;
   const request = decode(url).catch(() => {
     requests.delete(key);
     return decode(fallback);

@@ -8,6 +8,10 @@ directory = "."
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
+[vars]
+# Only the scheduled Worker may read public metadata without a configured token.
+PUBLIC_SYNC = "true"
+
 [triggers]
 crons = ["*/2 * * * *"]
 

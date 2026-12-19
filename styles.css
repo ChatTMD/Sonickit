@@ -101,8 +101,6 @@ footer a { gap: 6px; }
 .apollo { --accent: #ffb374; }
 .barrox { --accent: #63dfd7; }
 .stele { --accent: #fadb7a; }
-.stele .app-icon { background: linear-gradient(145deg, #43464d, #17191f); }
-.stele .app-icon img { padding: 7%; }
 .stele .screen-zoom { background: linear-gradient(135deg, #423929, #222128); }
 .card {
   --pad: clamp(18px, 1.86vw, 26px);

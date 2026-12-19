@@ -1,3 +1,5 @@
+import products from "./products.json" with { type: "json" };
+
 export const LATEST_API = "https://api.github.com/repos/ChatTMD/Sonickit/releases/latest";
 
 /** Only uploaded application packages from this repository qualify, never source archives. */
@@ -53,8 +55,8 @@ async function fetchGitHub(api, fetcher) {
 }
 
 function repoAPI(app) {
-  if (!["SonicKit", "Apollo", "Barrox", "Stele"].includes(app)) throw new Error("unknown-app");
-  return "https://api.github.com/repos/ChatTMD/" + (app === "SonicKit" ? "Sonickit" : app);
+  if (!Object.hasOwn(products, app)) throw new Error("unknown-app");
+  return "https://api.github.com/repos/ChatTMD/" + products[app].repo;
 }
 
 export async function fetchRepository(app, fetcher) {
@@ -70,12 +72,12 @@ export async function fetchLatest(fetcher) {
 }
 
 export async function fetchToolRelease(tool, fetcher) {
-  if (tool !== "Apollo" && tool !== "Barrox" && tool !== "Stele") return null;
+  if (!Object.hasOwn(products, tool) || !products[tool].kind) return null;
   const { data } = await fetchGitHub(`${repoAPI(tool)}/releases/latest`, fetcher);
   const tag = data?.tag_name;
   if (typeof tag !== "string" || !/^v\d+(?:\.\d+){1,3}$/.test(tag) || data.draft || data.prerelease || !Array.isArray(data.assets)) return null;
-  const kind = tool === "Stele" ? "exe" : "zip";
-  const name = kind === "exe" ? "Stele.exe" : `${tool}-${tag}-win-x64.zip`;
+  const { kind } = products[tool];
+  const name = kind === "exe" ? tool + ".exe" : `${tool}-${tag}-win-x64.zip`;
   const url = `https://github.com/ChatTMD/${tool}/releases/download/${tag}/${name}`;
   const asset = data.assets.find(item => item?.name === name && isUpload(item) && item.browser_download_url === url);
   return { version: tag, [kind]: asset ? url : null, sizes: { [kind]: asset?.size } };

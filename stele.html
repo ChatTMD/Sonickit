@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0c0e15">
   <meta name="description" content="卸载软件，管理自启动项，用面积图找出占空间的大文件和文件夹。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Stele · 系统工具 - SonicKit Web">
+  <meta property="og:title" content="Stele · 软件卸载 - SonicKit Web">
   <meta property="og:description" content="卸载软件，管理自启动项，用面积图找出占空间的大文件和文件夹。">
   <meta property="og:url" content="https://www.sonickit.top/stele">
   <meta property="og:image" content="https://www.sonickit.top/images/cover-stele.png">
@@ -16,8 +16,8 @@
   <link rel="icon" href="images/sonickit-web-192.png?v=skyhorse" type="image/png" sizes="192x192">
   <link rel="icon" href="images/sonickit-web.svg?v=skyhorse" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="images/sonickit-web-192.png?v=skyhorse">
-  <link rel="stylesheet" href="styles.css?v=store19">
-  <script type="module" src="app.js?v=store19"></script>
+  <link rel="stylesheet" href="styles.css?v=store20">
+  <script type="module" src="app.js?v=store20"></script>
 </head>
 <body id="top">
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -59,11 +59,13 @@
       <section class="workspace stele" id="workspace" aria-label="软件预览">
         <h2>软件预览</h2>
         <div class="screen-tabs" role="tablist" aria-label="软件预览">
-          <button id="tab-folders" class="screen-tab" type="button" role="tab" aria-selected="true" aria-controls="screen-panel" data-screen="folders" data-src="images/stele-folders.png" data-alt="Stele 大文件夹分析示例，Windows 目录带有系统标记和盾牌">大文件夹</button>
-          <button id="tab-files" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="files" data-src="images/stele-files.png" data-alt="Stele 大文件分析示例，区块面积代表文件大小">大文件</button>
+          <button id="tab-list" class="screen-tab" type="button" role="tab" aria-selected="true" aria-controls="screen-panel" data-screen="list" data-src="assets/list.png" data-alt="Stele 软件列表示例，查看程序名称、发布者和大小">软件列表</button>
+          <button id="tab-overview" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="overview" data-src="assets/overview.png" data-alt="Stele 全盘分析示例，按面积比较软件、大文件、其余文件和可用空间">全盘分析</button>
+          <button id="tab-folders" class="screen-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="screen-panel" data-screen="folders" data-src="assets/folders.png" data-alt="Stele 大文件夹分析示例，Windows 目录带有系统标记和盾牌">大文件夹</button>
+          <button id="tab-files" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="files" data-src="assets/files.png" data-alt="Stele 大文件分析示例，区块面积代表文件大小">大文件</button>
         </div>
-        <div class="screen-panel" id="screen-panel" role="tabpanel" aria-labelledby="tab-folders" tabindex="0">
-          <button class="screen-zoom art-frame" aria-busy="true" id="screen-zoom" type="button" aria-label="放大大文件夹分析截图"><span class="screen-status" role="status" hidden></span><img id="screen-image" alt=""><span class="expand-hint" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-expand"/></svg></span></button>
+        <div class="screen-panel" id="screen-panel" role="tabpanel" aria-labelledby="tab-list" tabindex="0">
+          <button class="screen-zoom art-frame" aria-busy="true" id="screen-zoom" type="button" aria-label="放大软件列表截图"><span class="screen-status" role="status" hidden></span><img id="screen-image" alt=""><span class="expand-hint" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-expand"/></svg></span></button>
         </div>
       </section>
       <section class="features">
