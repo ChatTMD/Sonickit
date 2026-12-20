@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1797712471651,
+  "updatedAt": 1797733560727,
   "apps": {
     "SonicKit": {
       "stars": 2,
@@ -36,16 +36,16 @@
     "Barrox": {
       "stars": 0,
       "release": {
-        "version": "v0.11",
-        "zip": "https://github.com/ChatTMD/Barrox/releases/download/v0.11/Barrox-v0.11-win-x64.zip",
+        "version": "v0.12",
+        "zip": "https://github.com/ChatTMD/Barrox/releases/download/v0.12/Barrox-v0.12-win-x64.zip",
         "sizes": {
-          "zip": 11828346
+          "zip": 11876257
         }
       },
       "counts": {
         "exe": null,
-        "zip": 12,
-        "total": 12
+        "zip": 15,
+        "total": 15
       }
     },
     "Stele": {
