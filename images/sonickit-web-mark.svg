@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6.4 6.4 51.2 51.2">
+  <title>SonicKit Web</title>
+  <defs>
+    <linearGradient id="sky" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#cdf9ff"/>
+      <stop offset=".55" stop-color="#65d5f9"/>
+      <stop offset="1" stop-color="#39b4eb"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" fill-rule="evenodd" d="M10 49C11 37 18 25 29 20C22 21 16 25 11 30C16 19 25 14 35 14L36 7L41 14L46 10L45 20L55 35Q56 37 54 39L50 43Q48 45 45 42L41 38L32 34C25 40 24 49 29 56L18 53C17 45 20 37 25 31C18 36 14 43 13 51Z M38 23L43 24L41 27Z"/>
+</svg>
