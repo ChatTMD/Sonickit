@@ -1,17 +1,49 @@
 {
   "SonicKit": {
-    "repo": "Sonickit", "icon": "images/SonicKitIcon-256.png"
+    "repo": "Sonickit",
+    "icon": "images/SonicKitIcon-256.png",
+    "screens": [
+      "images/01-audio.png",
+      "images/03-copywriting.png",
+      "images/04-generation.png",
+      "images/10-draft-import.png",
+      "images/11-video-download.png",
+      "images/12-browser.png"
+    ]
   },
   "Apollo": {
-    "repo": "Apollo", "icon": "assets/Apollo.png", "kind": "zip",
-    "backup": "b76b37b204f14da387991c5a3b477e4549e22206"
+    "repo": "Apollo",
+    "icon": "assets/Apollo.png",
+    "kind": "zip",
+    "backup": "b76b37b204f14da387991c5a3b477e4549e22206",
+    "screens": [
+      "assets/brightness.png",
+      "assets/refresh-rate.png",
+      "assets/tray-menu.png"
+    ]
   },
   "Barrox": {
-    "repo": "Barrox", "icon": "assets/barrox.svg", "kind": "zip",
-    "backup": "beb45e861b181b945211447231a524a71b700cc1"
+    "repo": "Barrox",
+    "icon": "assets/barrox.svg",
+    "kind": "zip",
+    "backup": "beb45e861b181b945211447231a524a71b700cc1",
+    "screens": [
+      "assets/settings.png",
+      "assets/settings-video.png",
+      "assets/settings-cache.png",
+      "assets/settings-applied.png"
+    ]
   },
   "Stele": {
-    "repo": "Stele", "icon": "assets/stele.png", "kind": "exe",
-    "backup": "f2b54e18071b73962711a19920cd94003d48c1d0"
+    "repo": "Stele",
+    "icon": "assets/stele.png",
+    "kind": "exe",
+    "backup": "9e740943389fd6fd386c102d0f0418b2e5e825c9",
+    "screens": [
+      "assets/list.png",
+      "assets/overview.png",
+      "assets/folders.png",
+      "assets/files.png"
+    ]
   }
 }

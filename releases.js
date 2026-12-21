@@ -23,6 +23,7 @@ export function parseRelease(data) {
             !url.username && !url.password && !url.search && !url.hash && url.pathname === expectedPath) {
           result[kind] = url.href;
           result.sizes[kind] = asset.size;
+          recordDigest(result, kind, asset);
           break;
         }
       } catch { /* A malformed asset never becomes a download link. */ }
@@ -33,6 +34,12 @@ export function parseRelease(data) {
 
 function isUpload(asset) {
   return asset?.state === "uploaded" && Number.isSafeInteger(asset.size) && asset.size > 0;
+}
+
+function recordDigest(release, kind, asset) {
+  if (/^sha256:[a-f0-9]{64}$/.test(asset?.digest)) {
+    (release.sha256 ??= {})[kind] = asset.digest.slice(7);
+  }
 }
 
 export function formatSize(bytes) {
@@ -80,7 +87,9 @@ export async function fetchToolRelease(tool, fetcher) {
   const name = kind === "exe" ? tool + ".exe" : `${tool}-${tag}-win-x64.zip`;
   const url = `https://github.com/ChatTMD/${tool}/releases/download/${tag}/${name}`;
   const asset = data.assets.find(item => item?.name === name && isUpload(item) && item.browser_download_url === url);
-  return { version: tag, [kind]: asset ? url : null, sizes: { [kind]: asset?.size } };
+  const release = { version: tag, [kind]: asset ? url : null, sizes: { [kind]: asset?.size } };
+  recordDigest(release, kind, asset);
+  return release;
 }
 
 // Count uploaded files across public releases independently of the current package naming scheme.
@@ -136,20 +145,28 @@ export async function fetchMirror() {
   }
 }
 
+export function validPackage(app, release, kind) {
+  if (!Object.hasOwn(products, app) || !["exe", "zip"].includes(kind)) return false;
+  const config = products[app];
+  const tag = release?.version;
+  if (typeof tag !== "string" || !/^v\d+(?:\.\d+){1,3}$/.test(tag)) return false;
+  const version = tag.slice(1);
+  const names = config.kind ? { [config.kind]: [config.kind === "exe" ? app + ".exe" : app + "-" + tag + "-win-x64.zip"] }
+    : { exe: ["SonicKit-Setup.exe", "SonicKit-" + version + ".exe"], zip: ["SonicKit-" + version + ".zip"] };
+  const base = "https://github.com/ChatTMD/" + config.repo + "/releases/download/" + tag + "/";
+  return !!names[kind]?.some(file => release[kind] === base + file);
+}
+
 export function validateMirror({ updatedAt, apps }) {
   if (!Number.isSafeInteger(updatedAt) || updatedAt > Date.now() + 60000 ||
       Date.now() - updatedAt >= 86400000) throw new Error("mirror-expired");
-  for (const [name, config] of Object.entries(products)) {
+  for (const name of Object.keys(products)) {
     const { release, counts, stars } = apps[name];
     const tag = release.version;
     if (!/^v\d+(?:\.\d+){1,3}$/.test(tag) || !Number.isSafeInteger(stars) || stars < 0 ||
         !Number.isSafeInteger(counts.total) || counts.total < 0) throw new Error("invalid-metadata");
-    const base = "https://github.com/ChatTMD/" + config.repo + "/releases/download/" + tag + "/";
-    const version = tag.slice(1);
-    const names = config.kind ? { [config.kind]: [config.kind === "exe" ? name + ".exe" : name + "-" + tag + "-win-x64.zip"] }
-      : { exe: ["SonicKit-Setup.exe", "SonicKit-" + version + ".exe"], zip: ["SonicKit-" + version + ".zip"] };
     for (const kind of ["exe", "zip"]) {
-      if (release[kind] && !names[kind]?.some(file => release[kind] === base + file)) throw new Error("invalid-download");
+      if (release[kind] && !validPackage(name, release, kind)) throw new Error("invalid-download");
     }
   }
   return { updatedAt, apps };
@@ -160,9 +177,23 @@ export async function loadCatalog(apps) {
     let current;
     try {
       const response = await fetch("/api/catalog", {
-        credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(5000), redirect: "error"
+        credentials: "omit", signal: AbortSignal.timeout(5000), redirect: "error"
       });
-      if (response.ok) current = (await response.json()).apps;
+      if (response.ok) {
+        const data = await response.json();
+        current = data.apps;
+        if (data.delivery === 1) {
+          for (const app of apps) {
+            if (!current?.[app]) continue;
+            current[app].sameOrigin = true;
+            const exe = data.mirrored?.[app + "/exe"] ?? 0;
+            const zip = data.mirrored?.[app + "/zip"] ?? 0;
+            if ([exe, zip].every(n => Number.isSafeInteger(n) && n >= 0)) {
+              current[app].mirrored = { exe, zip, total: exe + zip };
+            }
+          }
+        }
+      }
     } catch { /* Use the independently published static file below. */ }
     if (current && apps.every(app => current[app]?.release?.version)) return current;
     try {

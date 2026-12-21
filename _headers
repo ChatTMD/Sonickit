@@ -8,3 +8,17 @@
 # Image assets use a one-day browser cache.
 /images/*
   Cache-Control: public, max-age=86400
+/audio/*
+  Cache-Control: public, max-age=86400
+/styles.css
+  Cache-Control: public, max-age=86400
+/app.js
+  Cache-Control: public, max-age=86400
+/hero-wave.js
+  Cache-Control: public, max-age=86400
+/artwork.js
+  Cache-Control: public, max-age=86400
+/releases.js
+  Cache-Control: public, max-age=86400
+/products.json
+  Cache-Control: public, max-age=300
