@@ -76,15 +76,15 @@ a.pill { font-weight: 600; }
   padding: 8px 10px 8px 16px;
   margin-block: 18px;
   font-size: 14px;
-  background: #333c56;
+  background: var(--surface);
   color: #f4f6ff;
 }
-.back:hover { background: #404c6b; }
-.back:active { background: #2b344d; }
+.back:hover { background: color-mix(in srgb, var(--surface), white 5%); }
+.back:active { background: color-mix(in srgb, var(--surface), white 2%); }
 .back kbd {
   margin-left: 2px;
   padding: 0 8px;
-  background: #ffffff20;
+  background: #ffffff12;
   color: #e3e9ff;
   font: 600 12px/21px "Segoe UI", sans-serif;
 }
