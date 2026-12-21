@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1797839776242,
+  "updatedAt": 1797875444029,
   "apps": {
     "SonicKit": {
       "stars": 2,
@@ -17,9 +17,9 @@
         }
       },
       "counts": {
-        "exe": 3,
-        "zip": 8,
-        "total": 11
+        "exe": 4,
+        "zip": 9,
+        "total": 13
       }
     },
     "Apollo": {
@@ -36,8 +36,8 @@
       },
       "counts": {
         "exe": null,
-        "zip": 12,
-        "total": 12
+        "zip": 13,
+        "total": 13
       }
     },
     "Barrox": {
@@ -54,8 +54,8 @@
       },
       "counts": {
         "exe": null,
-        "zip": 16,
-        "total": 16
+        "zip": 17,
+        "total": 17
       }
     },
     "Stele": {
@@ -71,9 +71,9 @@
         }
       },
       "counts": {
-        "exe": 3,
+        "exe": 4,
         "zip": null,
-        "total": 3
+        "total": 4
       }
     }
   }
