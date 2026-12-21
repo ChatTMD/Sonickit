@@ -16,13 +16,21 @@
   <link rel="icon" href="images/sonickit-web-192.png?v=skyhorse" type="image/png" sizes="192x192">
   <link rel="icon" href="images/sonickit-web.svg?v=skyhorse" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="images/sonickit-web-192.png?v=skyhorse">
-  <link rel="stylesheet" href="styles.css?v=store23">
-  <script type="module" src="app.js?v=store22"></script>
+  <link rel="stylesheet" href="styles.css?v=store54">
+  <link rel="modulepreload" href="artwork.js?v=6">
+  <link rel="modulepreload" href="releases.js?v=store25">
+  <script type="module" src="hero-wave.js?v=flow3"></script>
+  <script type="module" src="app.js?v=store41"></script>
 </head>
-<body id="top">
+<body id="top" class="home">
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.95 6 6.62.96-4.8 4.67 1.14 6.6L12 17.9l-5.91 3.13 1.14-6.6-4.8-4.67 6.62-.96Z"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M10.7 3.8Q12 1.2 13.3 3.8l1.85 3.7q.3.6 1 .7l4.1.62q2.8.43.8 2.42l-3 2.93q-.47.47-.36 1.12l.7 4.1q.48 2.85-2.06 1.52l-3.7-1.95q-.63-.33-1.26 0l-3.7 1.95q-2.54 1.33-2.06-1.52l.7-4.1q.11-.65-.36-1.12l-3-2.93q-2-1.99.8-2.42l4.1-.62q.7-.1 1-.7Z"/>
+    </symbol>
+    <symbol id="i-package" viewBox="0 0 24 24">
+      <path d="M10.4 2.9a3.5 3.5 0 0 1 3.2 0l5.7 3A3.2 3.2 0 0 1 21 8.75v6.5a3.2 3.2 0 0 1-1.7 2.85l-5.7 3a3.5 3.5 0 0 1-3.2 0l-5.7-3A3.2 3.2 0 0 1 3 15.25v-6.5A3.2 3.2 0 0 1 4.7 5.9Z"/>
+      <path d="m3.6 7 7.05 3.7a2.9 2.9 0 0 0 2.7 0L20.4 7M12 11.1v10.2M7.65 4.35l8.8 4.7"/>
+    </symbol>
     <symbol id="i-zip" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M9 3v2m0 2v2m0 2v2m0 2v3h3v-3H9Z"/></symbol>
     <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2-6-2.5M15 22v-3.4c.1-1-.2-1.7-.7-2.2 2.7-.3 5.5-1.3 5.5-6A4.7 4.7 0 0 0 18.5 7a4.4 4.4 0 0 0-.1-3.4s-1-.3-3.5 1.3a12 12 0 0 0-6.3 0C6.2 3.3 5.2 3.6 5.2 3.6A4.4 4.4 0 0 0 5.1 7a4.7 4.7 0 0 0-1.3 3.3c0 4.7 2.8 5.7 5.5 6-.4.4-.7 1.1-.7 2.2V22"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -31,101 +39,140 @@
   <a class="skip-link" href="#main">跳到主要内容</a>
   <header>
     <nav class="wrap nav" aria-label="主导航">
-      <a class="brand" href="./"><img src="images/sonickit-web.svg?v=skyhorse" width="32" height="32" alt="">SonicKit Web</a>
+      <a class="brand" href="#top">
+        <img class="brand-mark" src="images/sonickit-web-mark.svg" width="32" height="32" alt="">
+        <img class="wordmark" src="images/sonickit-wordmark.svg?v=contrast1" width="703" height="116" alt="SonicKit Web">
+      </a>
       <a class="github" href="https://github.com/ChatTMD" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg>GitHub<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </nav>
   </header>
 
-  <main class="wrap" id="main">
+  <div class="intro">
+    <canvas class="intro-sky" id="hero-wave" aria-hidden="true"></canvas>
+    <a class="intro-link scroll-button pill" href="#main">查看软件
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="images/icons.svg#arrow"/></svg>
+    </a>
+  </div>
+
+  <main class="wrap" id="main" aria-label="应用目录" tabindex="-1">
     <div class="catalog-heading">
-      <div>
-        <h1>探索应用</h1>
-        <span class="platform"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>Windows 10 / 11 &nbsp;·&nbsp; x64</span>
-      </div>
-      <div class="view-switch" role="group" aria-label="应用视图" hidden>
-        <button type="button" data-view="grid" title="网格视图" aria-label="网格视图" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
-        <button type="button" data-view="list" title="列表视图" aria-label="列表视图" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg></button>
+      <span class="platform"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>Windows 10 / 11 &nbsp;·&nbsp; x64</span>
+      <div class="view-switch pill" role="group" aria-label="应用视图" hidden>
+        <button class="pill" type="button" data-tooltip data-view="grid" aria-label="网格视图" aria-pressed="true">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="2.25"/><rect x="14" y="3" width="7" height="7" rx="2.25"/>
+            <rect x="3" y="14" width="7" height="7" rx="2.25"/><rect x="14" y="14" width="7" height="7" rx="2.25"/>
+          </svg>
+        </button>
+        <button class="pill" type="button" data-tooltip data-view="list" aria-label="列表视图" aria-pressed="false">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <g fill="currentColor" stroke="none">
+              <circle cx="4" cy="5" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="4" cy="19" r="1.6"/>
+            </g>
+            <path d="M9 5h12M9 12h12M9 19h12"/>
+          </svg>
+        </button>
       </div>
     </div>
     <div class="catalog" id="catalog">
-      <article class="card sonickit" data-app="SonicKit">
-        <span class="cover art-frame" aria-busy="true"><img src="images/cover-sonickit.png" width="1000" height="500" alt=""></span>
+      <article class="card sonickit" data-app="SonicKit" data-checking>
+        <span class="cover art-frame" aria-busy="true"><img src="images/cover-sonickit.webp" srcset="images/cover-sonickit-640.webp 640w, images/cover-sonickit.webp 1000w" sizes="(max-width: 660px) 91vw, (max-width: 1279px) 45vw, (max-width: 1532px) 23vw, 345px" decoding="async" fetchpriority="high" width="1000" height="500" alt=""></span>
         <div class="identity">
           <span class="app-icon art-frame" aria-busy="true"><img width="72" height="72" alt=""></span>
-          <a class="stars" href="https://github.com/ChatTMD/Sonickit/stargazers" target="_blank" rel="noopener noreferrer" title="GitHub 星标">
-            <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span data-stars>—</span>
-          </a>
-          <span class="download-count" title="GitHub 所有发行版 EXE 和 ZIP 累计下载量"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-count="total">—</span></span>
-          <span class="category">音频创作</span>
+          <div class="app-name">
+            <h2>SonicKit</h2>
+            <span class="category">音频创作</span>
+          </div>
         </div>
         <div class="summary">
-          <h2>SonicKit <span class="version" data-version>—</span></h2>
+          <div class="stats">
+            <span data-version>—</span>
+            <a class="stars" href="https://github.com/ChatTMD/Sonickit/stargazers" target="_blank" rel="noopener noreferrer" data-tooltip="GitHub 星标">
+              <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span data-stars>—</span>
+            </a>
+            <a class="download-count" href="sonickit.html" data-tooltip="下载次数"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#download"/></svg><span data-count="total">—</span></a>
+            <a class="package" href="sonickit.html" data-tooltip="软件大小"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg><span data-size="exe">—</span></a>
+          </div>
           <p>从文案生成 AI 配音，剪辑音频、识别字幕，一键导入 CapCut 草稿。</p>
         </div>
         <div class="actions">
-          <span class="package" title="下载大小（EXE）"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5-9-5m9 5v10M7.5 4.5l9 5"/></svg><span data-size="exe">—</span></span>
           <a class="details" href="sonickit.html" aria-label="查看 SonicKit 详情">查看详情<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a>
-          <a class="button primary" data-download="exe" href="https://github.com/ChatTMD/Sonickit/releases/latest" aria-label="下载 SonicKit EXE"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>下载</a>
+          <a class="button primary pill" data-download="exe" href="https://github.com/ChatTMD/Sonickit/releases/latest" aria-label="下载 SonicKit EXE"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="images/icons.svg#download"/></svg>下载</a>
         </div>
       </article>
-      <article class="card apollo" data-app="Apollo">
-        <span class="cover art-frame" aria-busy="true"><img src="images/cover-apollo.png" width="1000" height="500" alt=""></span>
+      <article class="card apollo" data-app="Apollo" data-checking>
+        <span class="cover art-frame" aria-busy="true"><img src="images/cover-apollo.webp" srcset="images/cover-apollo-640.webp 640w, images/cover-apollo.webp 1000w" sizes="(max-width: 660px) 91vw, (max-width: 1279px) 45vw, (max-width: 1532px) 23vw, 345px" decoding="async" fetchpriority="auto" width="1000" height="500" alt=""></span>
         <div class="identity">
           <span class="app-icon art-frame" aria-busy="true"><img width="72" height="72" alt=""></span>
-          <a class="stars" href="https://github.com/ChatTMD/Apollo/stargazers" target="_blank" rel="noopener noreferrer" title="GitHub 星标">
-            <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span data-stars>—</span>
-          </a>
-          <span class="download-count" title="GitHub 所有发行版 EXE 和 ZIP 累计下载量"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-count="total">—</span></span>
-          <span class="category">显示器亮度</span>
+          <div class="app-name">
+            <h2>Apollo</h2>
+            <span class="category">显示器亮度</span>
+          </div>
         </div>
         <div class="summary">
-          <h2>Apollo <span class="version" data-version>—</span></h2>
+          <div class="stats">
+            <span data-version>—</span>
+            <a class="stars" href="https://github.com/ChatTMD/Apollo/stargazers" target="_blank" rel="noopener noreferrer" data-tooltip="GitHub 星标">
+              <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span data-stars>—</span>
+            </a>
+            <a class="download-count" href="apollo.html" data-tooltip="下载次数"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#download"/></svg><span data-count="total">—</span></a>
+            <a class="package" href="apollo.html" data-tooltip="软件大小"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg><span data-size="zip">—</span></a>
+          </div>
           <p>在系统托盘中分别调节多台显示器的亮度，快速切换刷新率。</p>
         </div>
         <div class="actions">
-          <span class="package" title="下载大小（ZIP）"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5-9-5m9 5v10M7.5 4.5l9 5"/></svg><span data-size="zip">—</span></span>
           <a class="details" href="apollo.html" aria-label="查看 Apollo 详情">查看详情<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a>
-          <a class="button primary" data-download="zip" href="https://github.com/ChatTMD/Apollo/releases/latest" aria-label="下载 Apollo ZIP"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>下载</a>
+          <a class="button primary pill" data-download="zip" href="https://github.com/ChatTMD/Apollo/releases/latest" aria-label="下载 Apollo ZIP"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="images/icons.svg#download"/></svg>下载</a>
         </div>
       </article>
-      <article class="card barrox" data-app="Barrox">
-        <span class="cover art-frame" aria-busy="true"><img src="images/cover-barrox.png" width="1000" height="500" alt=""></span>
+      <article class="card barrox" data-app="Barrox" data-checking>
+        <span class="cover art-frame" aria-busy="true"><img src="images/cover-barrox.webp" srcset="images/cover-barrox-640.webp 640w, images/cover-barrox.webp 1000w" sizes="(max-width: 660px) 91vw, (max-width: 1279px) 45vw, (max-width: 1532px) 23vw, 345px" decoding="async" loading="lazy" width="1000" height="500" alt=""></span>
         <div class="identity">
           <span class="app-icon art-frame" aria-busy="true"><img width="72" height="72" alt=""></span>
-          <a class="stars" href="https://github.com/ChatTMD/Barrox/stargazers" target="_blank" rel="noopener noreferrer" title="GitHub 星标">
-            <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span data-stars>—</span>
-          </a>
-          <span class="download-count" title="GitHub 所有发行版 EXE 和 ZIP 累计下载量"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-count="total">—</span></span>
-          <span class="category">缩略图显示</span>
+          <div class="app-name">
+            <h2>Barrox</h2>
+            <span class="category">缩略图显示</span>
+          </div>
         </div>
         <div class="summary">
-          <h2>Barrox <span class="version" data-version>—</span></h2>
+          <div class="stats">
+            <span data-version>—</span>
+            <a class="stars" href="https://github.com/ChatTMD/Barrox/stargazers" target="_blank" rel="noopener noreferrer" data-tooltip="GitHub 星标">
+              <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span data-stars>—</span>
+            </a>
+            <a class="download-count" href="barrox.html" data-tooltip="下载次数"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#download"/></svg><span data-count="total">—</span></a>
+            <a class="package" href="barrox.html" data-tooltip="软件大小"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg><span data-size="zip">—</span></a>
+          </div>
           <p>在文件资源管理器中直接预览图片和视频缩略图，无需逐个打开文件。</p>
         </div>
         <div class="actions">
-          <span class="package" title="下载大小（ZIP）"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5-9-5m9 5v10M7.5 4.5l9 5"/></svg><span data-size="zip">—</span></span>
           <a class="details" href="barrox.html" aria-label="查看 Barrox 详情">查看详情<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a>
-          <a class="button primary" data-download="zip" href="https://github.com/ChatTMD/Barrox/releases/latest" aria-label="下载 Barrox ZIP"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>下载</a>
+          <a class="button primary pill" data-download="zip" href="https://github.com/ChatTMD/Barrox/releases/latest" aria-label="下载 Barrox ZIP"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="images/icons.svg#download"/></svg>下载</a>
         </div>
       </article>
-      <article class="card stele" data-app="Stele">
-        <span class="cover art-frame" aria-busy="true"><img src="images/cover-stele.png?v=orbit1" width="1000" height="500" alt=""></span>
+      <article class="card stele" data-app="Stele" data-checking>
+        <span class="cover art-frame" aria-busy="true"><img src="images/cover-stele.webp" srcset="images/cover-stele-640.webp 640w, images/cover-stele.webp 1000w" sizes="(max-width: 660px) 91vw, (max-width: 1279px) 45vw, (max-width: 1532px) 23vw, 345px" decoding="async" loading="lazy" width="1000" height="500" alt=""></span>
         <div class="identity">
           <span class="app-icon art-frame" aria-busy="true"><img width="72" height="72" alt=""></span>
-          <a class="stars" href="https://github.com/ChatTMD/Stele/stargazers" target="_blank" rel="noopener noreferrer" title="GitHub 星标">
-            <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span data-stars>—</span>
-          </a>
-          <span class="download-count" title="GitHub 所有发行版 EXE 和 ZIP 累计下载量"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-count="total">—</span></span>
-          <span class="category">软件卸载</span>
+          <div class="app-name">
+            <h2>Stele</h2>
+            <span class="category">软件卸载</span>
+          </div>
         </div>
         <div class="summary">
-          <h2>Stele <span class="version" data-version>—</span></h2>
+          <div class="stats">
+            <span data-version>—</span>
+            <a class="stars" href="https://github.com/ChatTMD/Stele/stargazers" target="_blank" rel="noopener noreferrer" data-tooltip="GitHub 星标">
+              <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span data-stars>—</span>
+            </a>
+            <a class="download-count" href="stele.html" data-tooltip="下载次数"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#download"/></svg><span data-count="total">—</span></a>
+            <a class="package" href="stele.html" data-tooltip="软件大小"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg><span data-size="exe">—</span></a>
+          </div>
           <p>卸载软件，管理自启动项，用面积图找出占空间的大文件和文件夹。</p>
         </div>
         <div class="actions">
-          <span class="package" title="下载大小（EXE）"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5-9-5m9 5v10M7.5 4.5l9 5"/></svg><span data-size="exe">—</span></span>
           <a class="details" href="stele.html" aria-label="查看 Stele 详情">查看详情<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a>
-          <a class="button primary" data-download="exe" href="https://github.com/ChatTMD/Stele/releases/latest/download/Stele.exe" aria-label="下载 Stele EXE"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>下载</a>
+          <a class="button primary pill" data-download="exe" href="https://github.com/ChatTMD/Stele/releases/latest/download/Stele.exe" aria-label="下载 Stele EXE"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="images/icons.svg#download"/></svg>下载</a>
         </div>
       </article>
     </div>
@@ -133,7 +180,9 @@
 
   <footer class="wrap">
     <span>© <span id="year">2026</span> ChatTMD</span>
-    <a href="#top">返回顶部<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
+    <a class="scroll-button pill" href="#top">返回顶部
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="images/icons.svg#arrow"/></svg>
+    </a>
   </footer>
 </body>
 </html>

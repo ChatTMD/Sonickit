@@ -11,7 +11,7 @@ async function decode(src) {
     timeout = setTimeout(() => {
       reject(new Error("image-timeout"));
       image.removeAttribute("src");
-    }, 8500);
+    }, src.startsWith("https:") ? 3000 : 6000);
   });
   try {
     await Promise.race([image.decode(), deadline]);
@@ -21,17 +21,27 @@ async function decode(src) {
   }
 }
 
-// Recheck HEAD on each page visit, reuse the same URL for tabs and enlarged views.
-export function loadArtwork(app, file = products[app].icon) {
-  const key = app + "/" + file;
+// A stable URL lets the browser share decoded artwork between cards and details.
+export function loadArtwork(app, file = products[app].icon, original = false) {
+  const { repo, icon, backup } = products[app];
+  const preview = !backup && file !== icon && !original;
+  const key = app + "/" + file + (preview ? ":preview" : "");
   if (requests.has(key)) return requests.get(key);
-  const url = `https://raw.githubusercontent.com/ChatTMD/${app}/HEAD/${file}?v=${Date.now()}`;
-  const fallback = !products[app].backup ? file
-    : `https://cdn.jsdelivr.net/gh/ChatTMD/${app}@${products[app].backup}/${file}`;
-  const request = decode(url).catch(() => {
+
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const raw = "https://raw.githubusercontent.com/ChatTMD/" + repo + "/HEAD/" + file;
+  const sources = backup
+    ? [...(local ? [] : ["/api/art/" + app + "/" + file]), raw,
+        "https://cdn.jsdelivr.net/gh/ChatTMD/" + repo + "@" + backup + "/" + file]
+    : [...(preview ? [file.replace(/\.png$/, ".webp")] : []), file, raw];
+  const request = (async () => {
+    for (const src of sources) {
+      try { return await decode(src); }
+      catch { /* Try the next source without replacing visible pixels. */ }
+    }
     requests.delete(key);
-    return decode(fallback);
-  });
+    throw new Error("artwork-unavailable");
+  })();
   requests.set(key, request);
   return request;
 }
@@ -39,10 +49,18 @@ export function loadArtwork(app, file = products[app].icon) {
 export async function showCover(root) {
   const cover = root.querySelector(".cover");
   const image = cover.querySelector("img");
+  if (image.loading === "lazy" && !image.complete) {
+    await new Promise(resolve => {
+      image.addEventListener("load", resolve, { once: true });
+      image.addEventListener("error", resolve, { once: true });
+    });
+  }
   try {
     await image.decode();
   } catch {
-    image.style.visibility = "hidden";
+    image.removeAttribute("srcset");
+    image.src = image.src.replace(/\.webp$/, ".png");
+    try { await image.decode(); } catch { image.style.visibility = "hidden"; }
   } finally {
     cover.removeAttribute("aria-busy");
   }

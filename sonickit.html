@@ -16,13 +16,14 @@
   <link rel="icon" href="images/sonickit-web-192.png?v=skyhorse" type="image/png" sizes="192x192">
   <link rel="icon" href="images/sonickit-web.svg?v=skyhorse" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="images/sonickit-web-192.png?v=skyhorse">
-  <link rel="stylesheet" href="styles.css?v=store23">
-  <script type="module" src="app.js?v=store22"></script>
+  <link rel="stylesheet" href="styles.css?v=store54">
+  <link rel="modulepreload" href="artwork.js?v=6">
+  <link rel="modulepreload" href="releases.js?v=store25">
+  <script type="module" src="app.js?v=store41"></script>
   <script type="module" src="voice-previews.js?v=store15"></script>
 </head>
 <body id="top">
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
     <symbol id="i-zip" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M9 3v2m0 2v2m0 2v2m0 2v3h3v-3H9Z"/></symbol>
     <!-- Sidebar artwork from the desktop client's UiIcons.cs. -->
     <symbol id="i-sidebar-audio" viewBox="0 0 24 24"><path d="M4 9 V15 M8 5 V19 M12 8 V16 M16 3 V21 M20 9 V15"/></symbol>
@@ -41,15 +42,15 @@
   <a class="skip-link" href="#main">跳到主要内容</a>
   <header>
     <nav class="wrap nav" aria-label="主导航">
-      <a class="brand" href="./"><img src="images/sonickit-web.svg?v=skyhorse" width="32" height="32" alt="">SonicKit Web</a>
+      <a class="brand" href="./"><img class="brand-mark" src="images/sonickit-web-mark.svg" width="32" height="32" alt=""><img class="wordmark" src="images/sonickit-wordmark.svg?v=contrast1" width="703" height="116" alt="SonicKit Web"></a>
       <a class="github" href="https://github.com/ChatTMD/Sonickit" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg>GitHub<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </nav>
   </header>
 
   <main class="wrap" id="main">
-    <a class="back" href="./"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回</a>
-    <section class="product sonickit" data-app="SonicKit" aria-labelledby="title">
-      <span class="cover art-frame" aria-busy="true"><img src="images/cover-sonickit.png" alt=""></span>
+    <a class="back pill" href="./#main" aria-keyshortcuts="Escape"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回<kbd class="pill" aria-hidden="true">Esc</kbd></a>
+    <section class="product sonickit" data-app="SonicKit" data-checking aria-labelledby="title">
+      <span class="cover art-frame" aria-busy="true"><img src="images/cover-sonickit.webp" srcset="images/cover-sonickit-640.webp 640w, images/cover-sonickit.webp 1000w" sizes="(max-width: 720px) 91vw, (max-width: 860px) 62vw, (max-width: 1311px) 61vw, 803px" decoding="async" fetchpriority="high" alt=""></span>
       <div class="product-info">
         <span class="app-icon art-frame" aria-busy="true"><img width="72" height="72" alt=""></span>
         <div>
@@ -59,14 +60,14 @@
       </div>
       <p>从文案生成 AI 配音，剪辑音频、识别字幕，一键导入 CapCut 草稿。</p>
       <div class="downloads" id="download">
-        <div class="download-option">
-          <span class="download-count" title="GitHub 所有发行版 EXE 累计下载量"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-count="exe">—</span></span>
-          <a class="button primary" data-download="exe" href="https://github.com/ChatTMD/Sonickit/releases/latest" aria-label="下载 SonicKit EXE"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>下载 EXE <span data-size="exe">—</span></a>
-        </div>
-        <div class="download-option">
-          <span class="download-count" title="GitHub 所有发行版 ZIP 累计下载量"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-count="zip">—</span></span>
-          <a class="button secondary" data-download="zip" href="https://github.com/ChatTMD/Sonickit/releases/latest" aria-label="下载 SonicKit ZIP"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>下载 ZIP <span data-size="zip">—</span></a>
-        </div>
+        <a class="button primary pill" data-download="exe" href="https://github.com/ChatTMD/Sonickit/releases/latest" aria-label="下载 SonicKit EXE" aria-describedby="size-exe count-exe"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="images/icons.svg#download"/></svg>下载 EXE
+          <span id="size-exe" data-tooltip="软件大小" data-size="exe">—</span>
+          <span class="download-count" data-tooltip="下载次数" id="count-exe"><span data-count="exe">—</span></span>
+        </a>
+        <a class="button secondary pill" data-download="zip" href="https://github.com/ChatTMD/Sonickit/releases/latest" aria-label="下载 SonicKit ZIP" aria-describedby="size-zip count-zip"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="images/icons.svg#download"/></svg>下载 ZIP
+          <span id="size-zip" data-tooltip="软件大小" data-size="zip">—</span>
+          <span class="download-count" data-tooltip="下载次数" id="count-zip"><span data-count="zip">—</span></span>
+        </a>
       </div>
     </section>
 
@@ -74,12 +75,12 @@
       <section class="workspace sonickit" id="workspace" aria-label="软件预览">
         <h2>软件预览</h2>
         <div class="screen-tabs" role="tablist" aria-label="软件预览">
-          <button id="tab-audio" class="screen-tab" type="button" role="tab" aria-selected="true" aria-controls="screen-panel" data-screen="audio" data-src="images/01-audio.png" data-alt="SonicKit 音频处理界面，包含文件列表、波形预览与气口剪辑参数"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-audio"/></svg>音频处理</button>
-          <button id="tab-text" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="text" data-src="images/03-copywriting.png" data-alt="SonicKit 文案处理界面，包含文案列表、日期与正文编辑区"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-text"/></svg>文案处理</button>
-          <button id="tab-generation" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="generation" data-src="images/04-generation.png" data-alt="SonicKit 音频生成界面，包含音色选择、朗读参数与音频库"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-generation"/></svg>音频生成</button>
-          <button id="tab-drafts" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="drafts" data-src="images/10-draft-import.png" data-alt="SonicKit 草稿音频导入界面，包含音频库、导入参数与 CapCut 时间线"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-draft"/></svg>草稿管理</button>
-          <button id="tab-video" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="video" data-src="images/11-video-download.png" data-alt="SonicKit 视频下载解析界面，展示演示视频的标题、文案、分辨率和音轨选项"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-download"/></svg>视频下载</button>
-          <button id="tab-browser" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="browser" data-src="images/12-browser.png" data-alt="SonicKit 内嵌浏览器首页，包含搜索框和浏览器工具栏"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-browser"/></svg>浏览器</button>
+          <button id="tab-audio" class="screen-tab pill" type="button" role="tab" aria-selected="true" aria-controls="screen-panel" data-screen="audio" data-src="images/01-audio.png" data-alt="SonicKit 音频处理界面，包含文件列表、波形预览与气口剪辑参数"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-audio"/></svg>音频处理</button>
+          <button id="tab-text" class="screen-tab pill" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="text" data-src="images/03-copywriting.png" data-alt="SonicKit 文案处理界面，包含文案列表、日期与正文编辑区"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-text"/></svg>文案处理</button>
+          <button id="tab-generation" class="screen-tab pill" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="generation" data-src="images/04-generation.png" data-alt="SonicKit 音频生成界面，包含音色选择、朗读参数与音频库"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-generation"/></svg>音频生成</button>
+          <button id="tab-drafts" class="screen-tab pill" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="drafts" data-src="images/10-draft-import.png" data-alt="SonicKit 草稿音频导入界面，包含音频库、导入参数与 CapCut 时间线"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-draft"/></svg>草稿管理</button>
+          <button id="tab-video" class="screen-tab pill" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="video" data-src="images/11-video-download.png" data-alt="SonicKit 视频下载解析界面，展示演示视频的标题、文案、分辨率和音轨选项"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-download"/></svg>视频下载</button>
+          <button id="tab-browser" class="screen-tab pill" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="browser" data-src="images/12-browser.png" data-alt="SonicKit 内嵌浏览器首页，包含搜索框和浏览器工具栏"><svg class="icon" aria-hidden="true"><use href="#i-sidebar-browser"/></svg>浏览器</button>
         </div>
         <div class="screen-panel" id="screen-panel" role="tabpanel" aria-labelledby="tab-audio" tabindex="0">
           <button class="screen-zoom art-frame" aria-busy="true" id="screen-zoom" type="button" aria-label="放大音频处理界面截图"><span class="screen-status" role="status" hidden></span><img id="screen-image" alt="" width="1440" height="900"><span class="expand-hint" aria-hidden="true"><svg class="icon"><use href="#i-expand"/></svg></span></button>

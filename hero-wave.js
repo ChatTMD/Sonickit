@@ -3,91 +3,104 @@ const context = canvas.getContext("2d");
 
 if (context) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  // Layer heights and amplitudes are fractions of the hero canvas height.
-  const layers = [
-    { base: .63, amplitude: .37, peak: .73, phase: .5, speed: .35, color: "105, 127, 244" },
-    { base: .72, amplitude: .35, peak: .19, phase: 2.1, speed: .51, color: "95, 109, 235" },
-    { base: .81, amplitude: .36, peak: .63, phase: 3.8, speed: .43, color: "129, 108, 245" },
-    { base: .89, amplitude: .33, peak: .39, phase: .9, speed: .58, color: "92, 165, 255" },
-    { base: .97, amplitude: .29, peak: .78, phase: 5.2, speed: .49, color: "91, 203, 255" },
-    { base: 1.06, amplitude: .31, peak: .24, phase: 2.9, speed: .62, color: "109, 166, 252" }
+  const stars = [
+    [258,317,5], [1180,619,4], [1048,190,5], [537,707,4],
+    [424,436,1.6], [116,187,1.2], [1183,374,1.5], [1300,245,1],
+    [1340,730,1.4], [603,212,1.3], [285,667,1.2], [968,677,1.2],
+    [401,188,1], [1486,507,1.5], [192,414,1.2], [592,162,1],
+    [960,693,1.1], [1360,288,1.4]
   ];
-  let width = 0;
-  let height = 0;
-  let paints = [];
+  // Original fine-line artwork in a 1600 × 900 coordinate system.
+  const ribbon = [-40,460, 260,460, 276,760, 685,570, 1094,380, 1215,70, 1640,402];
+  const accents = [
+    [-40,680, 324,582, 204,472, 685,536, 1166,600, 1290,650, 1640,200],
+    [-40,709, 324,590, 204,458, 685,536, 1166,614, 1290,689, 1640,220],
+    [-40,338, 292,575, 341,814, 825,527, 1309,240, 1225,150, 1640,306]
+  ];
+  let width, height, light, traces;
   let inView = false;
   let frame = 0;
   let lastFrame = 0;
   let elapsed = 0;
 
-  function profile(x, layer) {
-    const theta = elapsed * layer.speed + layer.phase;
-    const peak = layer.peak + .08 * Math.sin(theta * .37);
-    const envelope = .30 + .70 * Math.exp(-Math.pow((x - peak) / .24, 2));
-    const swell = .67 + .27 * Math.sin(x * 13 - theta) + .12 * Math.cos(x * 27 + theta * .8);
-    const detail = .028 * Math.sin(x * 76 - theta * 1.4) + .012 * Math.cos(x * 149 + theta);
-    const pulse = .91 + .09 * Math.sin(theta * .95);
-    return layer.base - layer.amplitude * envelope * (swell + detail) * pulse;
+  // Sample each pair of cubic curves once. All strands share the same x positions.
+  function sample(points) {
+    const samples = [];
+    for (let part = 0; part < 2; part++) {
+      for (let i = part; i <= 96; i++) {
+        const t = i / 96, u = 1 - t;
+        const cubic = k => u ** 3 * points[k] + 3 * u * u * t * points[k+2] +
+          3 * u * t * t * points[k+4] + t ** 3 * points[k+6];
+        samples.push({ x: cubic(part*6), y: cubic(part*6+1), flow: 0, twist: 0 });
+      }
+    }
+    return samples;
   }
+  const paths = [ribbon, ...accents].map(sample);
 
   function draw() {
-    if (!width || !height) return;
     context.clearRect(0, 0, width, height);
-    const samples = Math.max(96, Math.ceil(width / 7));
-    const base = height + 4;
-
-    layers.forEach((layer, index) => {
-      const { fill, ridge } = paints[index];
-      const shape = new Path2D();
-      for (let i = 0; i <= samples; i++) {
-        const x = i / samples;
-        shape.lineTo(x * width, profile(x, layer) * height);
+    context.save();
+    context.scale(width / 1600, height / 900);
+    context.strokeStyle = light;
+    context.lineWidth = Math.max(.9, 1.1 * 1600 / width);
+    for (const [index, points] of paths.entries()) {
+      // Forward travelling phases, with independent speeds for the bend and the fan.
+      for (const point of points) {
+        const x = point.x;
+        point.flow = 24 * Math.sin(x * .0061 - elapsed * .69 + index * .71) +
+          11 * Math.sin(x * .0107 - elapsed * 1.09 + index * .44);
+        point.twist = 33 * Math.sin(x * .0053 - elapsed * .423);
       }
-      const surface = new Path2D(shape);
-      surface.lineTo(width, base);
-      surface.lineTo(0, base);
-      surface.closePath();
-      context.fillStyle = fill;
-      context.fill(surface);
-      context.strokeStyle = ridge;
-      context.lineWidth = 1.1;
-      context.stroke(shape);
-
-      // The repeat of each crest gives the ridges depth without blurring the whole canvas.
-      context.save();
-      context.clip(surface);
-      context.globalAlpha = .24;
-      context.lineWidth = .65;
-      for (const offset of [6, 13, 23]) {
-        context.translate(0, offset);
-        context.stroke(shape);
-        context.translate(0, -offset);
+      const count = index ? 1 : traces;
+      for (let i = 0; i < count; i++) {
+        const depth = i / count;
+        const scale = index ? 1 : Math.exp(-depth);
+        context.globalAlpha = index ? [.74, .38, .26][index - 1] : .45 * (1 - depth * .88);
+        context.beginPath();
+        for (const point of points) {
+          context.lineTo(point.x, 650 + (point.y - 650) * scale + point.flow + depth * point.twist);
+        }
+        context.stroke();
       }
-      context.restore();
-    });
+    }
+    context.restore();
+    context.fillStyle = "#b4efff";
+    for (const [i, [x, y, radius]] of stars.entries()) {
+      const cx = (x + elapsed * (1 + i % 4)) % 1600 * width / 1600;
+      const cy = y * height / 900;
+      context.globalAlpha = .64 + .33 * Math.sin(i * 5 + elapsed * (.65 + i * .033));
+      context.beginPath();
+      if (radius < 2) {
+        context.arc(cx, cy, radius, 0, Math.PI * 2);
+      } else {
+        context.moveTo(cx, cy - radius);
+        context.quadraticCurveTo(cx, cy, cx + radius, cy);
+        context.quadraticCurveTo(cx, cy, cx, cy + radius);
+        context.quadraticCurveTo(cx, cy, cx - radius, cy);
+        context.quadraticCurveTo(cx, cy, cx, cy - radius);
+      }
+      context.fill();
+    }
+    context.globalAlpha = 1;
   }
 
   function resize() {
-    const bounds = canvas.getBoundingClientRect();
-    const pixelRatio = Math.min(devicePixelRatio, 1.5);
-    width = bounds.width;
-    height = bounds.height;
-    canvas.width = Math.round(width * pixelRatio);
-    canvas.height = Math.round(height * pixelRatio);
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
     if (!width || !height) return;
-    paints = layers.map(layer => {
-      const fill = context.createLinearGradient(0, height * (layer.base - layer.amplitude), 0, height);
-      fill.addColorStop(0, `rgba(${layer.color}, .38)`);
-      fill.addColorStop(.65, `rgba(${layer.color}, .12)`);
-      fill.addColorStop(1, `rgba(${layer.color}, .025)`);
-      const ridge = context.createLinearGradient(0, 0, width, 0);
-      ridge.addColorStop(0, `rgba(${layer.color}, .20)`);
-      ridge.addColorStop(.24, `rgba(${layer.color}, .68)`);
-      ridge.addColorStop(.70, `rgba(${layer.color}, .84)`);
-      ridge.addColorStop(1, `rgba(${layer.color}, .30)`);
-      return { fill, ridge };
-    });
+    const ratio = Math.min(devicePixelRatio, 1.5);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    traces = Math.max(20, Math.min(48, Math.round(width / 30)));
+    light = context.createLinearGradient(0, 0, 1600, 0);
+    light.addColorStop(0, "#2e91fb4d");
+    light.addColorStop(.14, "#63deffba");
+    light.addColorStop(.45, "#328ccf00");
+    light.addColorStop(.54, "#328ccf00");
+    light.addColorStop(.84, "#68eeffbd");
+    light.addColorStop(1, "#3098fd5c");
     draw();
   }
 
@@ -119,7 +132,7 @@ if (context) {
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     updateMotion();
-  }).observe(canvas);
+  }, { rootMargin: "-78px 0px 0px" }).observe(canvas);
   reducedMotion.addEventListener("change", updateMotion);
   document.addEventListener("visibilitychange", updateMotion);
 }

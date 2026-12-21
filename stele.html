@@ -16,12 +16,13 @@
   <link rel="icon" href="images/sonickit-web-192.png?v=skyhorse" type="image/png" sizes="192x192">
   <link rel="icon" href="images/sonickit-web.svg?v=skyhorse" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="images/sonickit-web-192.png?v=skyhorse">
-  <link rel="stylesheet" href="styles.css?v=store24">
-  <script type="module" src="app.js?v=store22"></script>
+  <link rel="stylesheet" href="styles.css?v=store54">
+  <link rel="modulepreload" href="artwork.js?v=6">
+  <link rel="modulepreload" href="releases.js?v=store25">
+  <script type="module" src="app.js?v=store41"></script>
 </head>
 <body id="top">
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
     <symbol id="i-zip" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M9 3v2m0 2v2m0 2v2m0 2v3h3v-3H9Z"/></symbol>
     <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2-6-2.5M15 22v-3.4c.1-1-.2-1.7-.7-2.2 2.7-.3 5.5-1.3 5.5-6A4.7 4.7 0 0 0 18.5 7a4.4 4.4 0 0 0-.1-3.4s-1-.3-3.5 1.3a12 12 0 0 0-6.3 0C6.2 3.3 5.2 3.6 5.2 3.6A4.4 4.4 0 0 0 5.1 7a4.7 4.7 0 0 0-1.3 3.3c0 4.7 2.8 5.7 5.5 6-.4.4-.7 1.1-.7 2.2V22"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -30,15 +31,15 @@
   <a class="skip-link" href="#main">跳到主要内容</a>
   <header>
     <nav class="wrap nav" aria-label="主导航">
-      <a class="brand" href="./"><img src="images/sonickit-web.svg?v=skyhorse" width="32" height="32" alt="">SonicKit Web</a>
+      <a class="brand" href="./"><img class="brand-mark" src="images/sonickit-web-mark.svg" width="32" height="32" alt=""><img class="wordmark" src="images/sonickit-wordmark.svg?v=contrast1" width="703" height="116" alt="SonicKit Web"></a>
       <a class="github" href="https://github.com/ChatTMD/Stele" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg>GitHub<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </nav>
   </header>
 
   <main class="wrap" id="main">
-    <a class="back" href="./"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回</a>
-    <section class="product stele" data-app="Stele" aria-labelledby="title">
-      <span class="cover art-frame" aria-busy="true"><img src="images/cover-stele.png?v=orbit1" alt=""></span>
+    <a class="back pill" href="./#main" aria-keyshortcuts="Escape"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回<kbd class="pill" aria-hidden="true">Esc</kbd></a>
+    <section class="product stele" data-app="Stele" data-checking aria-labelledby="title">
+      <span class="cover art-frame" aria-busy="true"><img src="images/cover-stele.webp" srcset="images/cover-stele-640.webp 640w, images/cover-stele.webp 1000w" sizes="(max-width: 720px) 91vw, (max-width: 860px) 62vw, (max-width: 1311px) 61vw, 803px" decoding="async" fetchpriority="high" alt=""></span>
       <div class="product-info">
         <span class="app-icon art-frame" aria-busy="true"><img width="72" height="72" alt=""></span>
         <div>
@@ -48,10 +49,10 @@
       </div>
       <p>卸载软件，管理自启动项，用面积图找出占空间的大文件和文件夹。</p>
       <div class="downloads" id="download">
-        <div class="download-option">
-          <span class="download-count" title="GitHub 所有发行版 EXE 累计下载量"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-count="exe">—</span></span>
-          <a class="button primary" data-download="exe" href="https://github.com/ChatTMD/Stele/releases/latest/download/Stele.exe" aria-label="下载 Stele EXE"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>下载 EXE <span data-size="exe">—</span></a>
-        </div>
+        <a class="button primary pill" data-download="exe" href="https://github.com/ChatTMD/Stele/releases/latest/download/Stele.exe" aria-label="下载 Stele EXE" aria-describedby="size-exe count-exe"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="images/icons.svg#download"/></svg>下载 EXE
+          <span id="size-exe" data-tooltip="软件大小" data-size="exe">—</span>
+          <span class="download-count" data-tooltip="下载次数" id="count-exe"><span data-count="exe">—</span></span>
+        </a>
       </div>
     </section>
 
@@ -59,10 +60,10 @@
       <section class="workspace stele" id="workspace" aria-label="软件预览">
         <h2>软件预览</h2>
         <div class="screen-tabs" role="tablist" aria-label="软件预览">
-          <button id="tab-list" class="screen-tab" type="button" role="tab" aria-selected="true" aria-controls="screen-panel" data-screen="list" data-src="assets/list.png" data-alt="Stele 软件列表示例，查看程序名称、发布者和大小">软件列表</button>
-          <button id="tab-overview" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="overview" data-src="assets/overview.png" data-alt="Stele 全盘分析示例，按面积比较软件、大文件、其余文件和可用空间">全盘分析</button>
-          <button id="tab-folders" class="screen-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="screen-panel" data-screen="folders" data-src="assets/folders.png" data-alt="Stele 大文件夹分析示例，Windows 目录带有系统标记和盾牌">大文件夹</button>
-          <button id="tab-files" class="screen-tab" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="files" data-src="assets/files.png" data-alt="Stele 大文件分析示例，区块面积代表文件大小">大文件</button>
+          <button id="tab-list" class="screen-tab pill" type="button" role="tab" aria-selected="true" aria-controls="screen-panel" data-screen="list" data-src="assets/list.png" data-alt="Stele 软件列表示例，查看程序名称、发布者和大小">软件列表</button>
+          <button id="tab-overview" class="screen-tab pill" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="overview" data-src="assets/overview.png" data-alt="Stele 全盘分析示例，按面积比较软件、大文件、其余文件和可用空间">全盘分析</button>
+          <button id="tab-folders" class="screen-tab pill" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="screen-panel" data-screen="folders" data-src="assets/folders.png" data-alt="Stele 大文件夹分析示例，Windows 目录带有系统标记和盾牌">大文件夹</button>
+          <button id="tab-files" class="screen-tab pill" type="button" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1" data-screen="files" data-src="assets/files.png" data-alt="Stele 大文件分析示例，区块面积代表文件大小">大文件</button>
         </div>
         <div class="screen-panel" id="screen-panel" role="tabpanel" aria-labelledby="tab-list" tabindex="0">
           <button class="screen-zoom art-frame" aria-busy="true" id="screen-zoom" type="button" aria-label="放大软件列表截图"><span class="screen-status" role="status" hidden></span><img id="screen-image" alt=""><span class="expand-hint" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-expand"/></svg></span></button>

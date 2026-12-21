@@ -1,9 +1,76 @@
-import { loadCatalog, formatSize } from "./releases.js?v=store22";
-import { loadArtwork, showIcon, showCover } from "./artwork.js?v=5";
+import { loadCatalog, formatSize } from "./releases.js?v=store25";
+import { loadArtwork, showIcon, showCover } from "./artwork.js?v=6";
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
 const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+
+// A single overlay lives outside the cards and their clipping/animation contexts.
+let tooltip, tooltipTarget, tooltipTimer;
+
+function hideTooltip() {
+  if (!tooltipTarget) return;
+  clearTimeout(tooltipTimer);
+  if (tooltip) {
+    tooltip.hidden = true;
+    if (tooltipTarget.getAttribute("aria-describedby") === tooltip.id) {
+      tooltipTarget.removeAttribute("aria-describedby");
+    }
+  }
+  tooltipTarget = null;
+}
+
+function showTooltip() {
+  const target = tooltipTarget;
+  const text = target?.dataset.tooltip || target?.getAttribute("aria-label");
+  if (!text || !target.getClientRects().length) return hideTooltip();
+  if (!tooltip) {
+    tooltip = document.createElement("div");
+    tooltip.id = "site-tooltip";
+    tooltip.className = "site-tooltip";
+    tooltip.setAttribute("role", "tooltip");
+    document.body.append(tooltip);
+  }
+  tooltip.textContent = text;
+  tooltip.hidden = false;
+  if (!target.hasAttribute("aria-describedby") && target.getAttribute("aria-label") !== text) {
+    target.setAttribute("aria-describedby", tooltip.id);
+  }
+  const anchor = target.getBoundingClientRect();
+  const { width, height } = tooltip.getBoundingClientRect();
+  const { clientWidth, clientHeight } = document.documentElement;
+  const x = anchor.left + (anchor.width - width) / 2;
+  const above = anchor.top - height - 12;
+  const y = above < 10 ? anchor.bottom + 12 : above;
+  tooltip.style.left = Math.max(10, Math.min(x, clientWidth - width - 10)) + "px";
+  tooltip.style.top = Math.max(10, Math.min(y, clientHeight - height - 10)) + "px";
+}
+
+function requestTooltip(target, delay) {
+  if (target === tooltipTarget) return;
+  hideTooltip();
+  if (!target) return;
+  tooltipTarget = target;
+  if (delay) tooltipTimer = setTimeout(showTooltip, delay);
+  else showTooltip();
+}
+
+document.addEventListener("pointerover", event => {
+  if (event.pointerType !== "touch") requestTooltip(event.target.closest("[data-tooltip]"), 250);
+});
+document.addEventListener("pointerout", event => {
+  if (tooltipTarget && !tooltipTarget.contains(event.relatedTarget)) hideTooltip();
+});
+document.addEventListener("focusin", event => {
+  if (event.target.matches(":focus-visible")) requestTooltip(event.target.closest("[data-tooltip]"), 0);
+});
+document.addEventListener("focusout", hideTooltip);
+document.addEventListener("pointerdown", hideTooltip);
+document.addEventListener("keydown", event => { if (event.key === "Escape") hideTooltip(); });
+window.addEventListener("scroll", hideTooltip, true);
+window.addEventListener("resize", hideTooltip);
+window.addEventListener("blur", hideTooltip);
+window.addEventListener("pagehide", hideTooltip);
 
 // A page restored by Back/Forward already finished its CSS entrance.
 window.addEventListener("pageshow", event => {
@@ -14,6 +81,116 @@ window.addEventListener("pageshow", event => {
     );
   }
 });
+
+// Measure the untransformed grid once so a scroll frame only writes transforms.
+function measureFan(grid) {
+  const cards = [...grid.children];
+  const first = cards[0];
+  if (!motion.matches || grid.classList.contains("list") || cards.length < 2) {
+    for (const card of cards) card.style.removeProperty("transform");
+    return null;
+  }
+  const width = grid.clientWidth;
+  const height = first.offsetHeight;
+  const wrapped = cards.at(-1).offsetTop !== first.offsetTop;
+  const single = cards[1].offsetTop !== first.offsetTop;
+  const stackScale = single ? .5 : wrapped ? .7 : .8;
+  const fanWidth = single ? width * .11 : wrapped ? width * .26 : 0;
+  const poses = cards.map((card, i) => ({
+    card,
+    side: 2 * i / (cards.length - 1) - 1,
+    x: card.offsetLeft - first.offsetLeft + (card.offsetWidth - width) / 2,
+    y: card.offsetTop - first.offsetTop + (card.offsetHeight - height) / 2
+  }));
+
+  return ratio => {
+    // First fan out around the center. On narrow screens deal into rows a little later.
+    const t = Math.min(1, Math.max(0, (ratio - .22) / .73));
+    const spread = t * t * (3 - 2 * t);
+    const arc = 4 * spread * (1 - spread);
+    const deal = Math.max(0, (t - .44) / .56);
+    const settle = wrapped ? deal * deal * (3 - 2 * deal) : spread;
+    const scale = stackScale + (1 - stackScale) * settle;
+    const lift = wrapped ? 18 : height * .2;
+    for (const { card, side, x, y } of poses) {
+      if (t === 1) {
+        card.style.removeProperty("transform");
+        continue;
+      }
+      const dx = (side * (12 + fanWidth * arc) - x) * (1 - settle);
+      const dy = -y * (1 - settle) - height * (1 - scale) / 2 + (height * .18 * side * side - lift) * arc;
+      const angle = side * (5 * (1 - spread) + (single ? 11 : 17) * arc);
+      card.style.transform = `translate(${dx}px, ${dy}px) rotate(${angle}deg) scale(${scale})`;
+    }
+  };
+}
+
+// Move the actual navigation artwork. Only measure the resting positions on resize.
+function setupIntro(grid) {
+  const intro = document.querySelector(".intro");
+  const header = document.querySelector("header");
+  const brand = header.querySelector(".brand");
+  const logo = brand.querySelector(".brand-mark");
+  const wordmark = brand.querySelector(".wordmark");
+  const cue = intro.querySelector(".intro-link");
+  let distance, mark, title, size, typeScale, centerX, centerY, previous;
+  let frame = 0;
+  let fan;
+
+  function paint() {
+    frame = 0;
+    const ratio = window.scrollY >= distance - 1 ? 1 : Math.max(0, window.scrollY / distance);
+    const progress = motion.matches ? ratio * ratio * (3 - 2 * ratio) : Number(ratio >= .5);
+    if (previous === progress) return;
+    previous = progress;
+    fan?.(ratio);
+    const open = 1 - progress;
+    const arc = progress * open;
+    const move = (node, rect, x, y, scale) => {
+      const dx = x - rect.left - rect.width / 2;
+      const dy = y - rect.top - rect.height / 2;
+      node.style.transform = open ? `translate(${dx}px, ${dy}px) scale(${scale})` : "";
+    };
+    const spread = (size + title.width * typeScale) * .9;
+    const lead = Math.min(centerX * .5, spread / 2);
+    const iconX = (mark.left + mark.width / 2) * progress + centerX * open;
+    const textX = (title.left + title.width / 2) * progress + centerX * open;
+    const y = (mark.top + mark.height / 2) * progress + centerY * open;
+    // Keep the mark slightly ahead of the lettering as they turn into a row.
+    move(logo, mark, iconX - lead * arc, y - size * .35 * open, 1 + (size / mark.width - 1) * open);
+    move(wordmark, title, textX + (spread - lead) * arc, y + size * .53 * open + 48 * arc, 1 + (typeScale - 1) * open);
+    header.style.setProperty("--nav-opacity", Math.max(0, 1 - open * 4));
+    brand.classList.toggle("docked", !open);
+    cue.style.opacity = Math.max(0, 1 - progress * 4);
+    cue.style.visibility = progress >= .25 ? "hidden" : "";
+  }
+
+  function measure() {
+    logo.style.transform = wordmark.style.transform = "";
+    mark = logo.getBoundingClientRect();
+    title = wordmark.getBoundingClientRect();
+    distance = Math.max(1, intro.offsetHeight);
+    const height = distance + header.offsetHeight;
+    centerX = intro.clientWidth / 2;
+    centerY = height * .47;
+    size = Math.min(centerX * .72, height * .22, 206);
+    const fontSize = parseFloat(getComputedStyle(wordmark).fontSize);
+    typeScale = Math.min(centerX * 1.56 / title.width, height * .09 / fontSize, 88 / fontSize);
+    fan = measureFan(grid);
+    previous = null;
+    paint();
+  }
+
+  document.body.classList.add("has-intro");
+  measure();
+  new ResizeObserver(measure).observe(grid);
+  window.addEventListener("scroll", () => {
+    if (!frame) frame = requestAnimationFrame(paint);
+  }, { passive: true });
+  window.addEventListener("pageshow", measure);
+  window.addEventListener("resize", measure);
+  motion.addEventListener("change", measure);
+}
 
 const catalog = document.getElementById("catalog");
 if (catalog) {
@@ -35,10 +212,10 @@ if (catalog) {
       if (choice.getAttribute("aria-pressed") === "true") return;
       setView(choice.dataset.view);
       if (motion.matches) {
-        const offset = choice.dataset.view === "list" ? "translateX(-16px)" : "translateY(16px)";
+        const offset = choice.dataset.view === "list" ? "-16px 0" : "0 16px";
         [...catalog.children].forEach((card, index) => {
           card.getAnimations().forEach(animation => animation.cancel());
-          card.animate([{ opacity: .35, transform: offset }, { opacity: 1, transform: "none" }], {
+          card.animate([{ opacity: .35, translate: offset }, { opacity: 1, translate: "none" }], {
             duration: 240, delay: index * 35, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards"
           });
         });
@@ -47,6 +224,7 @@ if (catalog) {
     });
   }
   controls.hidden = false;
+  setupIntro(catalog);
 }
 
 if (document.getElementById("workspace")) {
@@ -130,9 +308,24 @@ if (document.getElementById("workspace")) {
     });
   }
 
-  selectScreen(tabs[0]);
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      if (!selection) selectScreen(tabs[0]);
+    }, { rootMargin: "300px" });
+    observer.observe(zoom);
+  } else selectScreen(tabs[0]);
 
   const lightbox = document.getElementById("lightbox");
+  const back = document.querySelector(".back");
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.repeat || event.isComposing ||
+        event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || lightbox.open ||
+        document.fullscreenElement || !back) return;
+    event.preventDefault();
+    back.click();
+  });
   const actualSize = document.getElementById("actual-size");
   actualSize.addEventListener("click", () => {
     const enlarge = actualSize.getAttribute("aria-pressed") !== "true";
@@ -149,6 +342,13 @@ if (document.getElementById("workspace")) {
     largeImage.alt = image.alt;
     actualSize.setAttribute("aria-pressed", "false");
     lightbox.showModal();
+    const preview = image.src;
+    const file = tabs.find(tab => tab.dataset.screen === activeScreen).dataset.src;
+    if (app === "SonicKit" && preview.endsWith(".webp")) {
+      loadArtwork(app, file, true).then(original => {
+        if (lightbox.open && largeImage.src === preview) largeImage.src = original;
+      }).catch(() => {}); // Keep the preview visible if the original fails.
+    }
   });
   document.getElementById("lightbox-close").addEventListener("click", () => lightbox.close());
   lightbox.addEventListener("click", event => { if (event.target === lightbox) lightbox.close(); });
@@ -158,15 +358,22 @@ function displayProduct(root, product) {
   const { release, counts, stars } = product ?? {};
   root.querySelector("[data-version]").textContent = release?.version ?? "—";
   for (const button of root.querySelectorAll("[data-download]")) {
-    button.href = release?.[button.dataset.download] || button.dataset.latest;
+    const kind = button.dataset.download;
+    const github = release?.[kind] || button.dataset.latest;
+    button.href = release?.[kind] && product.sameOrigin
+      ? "/api/download/" + root.dataset.app + "/" + release.version + "/" + kind
+      : github;
   }
   for (const label of root.querySelectorAll("[data-size]")) {
     const bytes = release?.sizes?.[label.dataset.size];
     label.textContent = Number.isSafeInteger(bytes) && bytes > 0 ? formatSize(bytes) : "—";
   }
   for (const counter of root.querySelectorAll("[data-count]")) {
-    const value = counts?.[counter.dataset.count];
-    counter.textContent = Number.isSafeInteger(value) && value >= 0 ? String(value) : "—";
+    const kind = counter.dataset.count;
+    const value = counts?.[kind];
+    const mirrored = product?.mirrored?.[kind] || 0;
+    const known = Number.isSafeInteger(value) && value >= 0;
+    counter.textContent = known ? String(value + mirrored) : "—";
     counter.removeAttribute("aria-busy");
   }
   if (catalog) {
@@ -194,7 +401,6 @@ async function refreshProducts() {
     root.setAttribute("data-checking", "");
     for (const counter of root.querySelectorAll("[data-count]")) counter.setAttribute("aria-busy", "true");
     if (catalog) root.querySelector("[data-stars]").setAttribute("aria-busy", "true");
-    for (const button of root.querySelectorAll("[data-download]")) button.href = button.dataset.latest;
   }
   let apps;
   try {
