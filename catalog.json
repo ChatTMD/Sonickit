@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1797816897665,
+  "updatedAt": 1797839776242,
   "apps": {
     "SonicKit": {
       "stars": 2,
@@ -10,12 +10,16 @@
         "sizes": {
           "exe": 53718002,
           "zip": 53415392
+        },
+        "sha256": {
+          "exe": "b833b1100d3afcbcd50ee255b8e9ca42360e47ab6a197580565afbea460fa1df",
+          "zip": "613cf87d2e289af3b5179b935cac5cb07d57d0d30e20a0f2aa83bb38380d45e4"
         }
       },
       "counts": {
-        "exe": 2,
+        "exe": 3,
         "zip": 8,
-        "total": 10
+        "total": 11
       }
     },
     "Apollo": {
@@ -25,6 +29,9 @@
         "zip": "https://github.com/ChatTMD/Apollo/releases/download/v0.1.2/Apollo-v0.1.2-win-x64.zip",
         "sizes": {
           "zip": 443099
+        },
+        "sha256": {
+          "zip": "c331565f72a209009ddf4f4c5df5d41c707cd376033eab41ab5961ec10b96854"
         }
       },
       "counts": {
@@ -40,6 +47,9 @@
         "zip": "https://github.com/ChatTMD/Barrox/releases/download/v0.12/Barrox-v0.12-win-x64.zip",
         "sizes": {
           "zip": 11876257
+        },
+        "sha256": {
+          "zip": "b42b358274bfcc13efd6d1f4fbb986b6e1af5c774eb5f87db8140a85dafdeffb"
         }
       },
       "counts": {
@@ -55,6 +65,9 @@
         "exe": "https://github.com/ChatTMD/Stele/releases/download/v0.1/Stele.exe",
         "sizes": {
           "exe": 969728
+        },
+        "sha256": {
+          "exe": "1522bbca3624c36df983c26022367ebc03ae75281905558b247470068472facb"
         }
       },
       "counts": {
