@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1797922585696,
+  "updatedAt": 1797951405729,
   "apps": {
     "SonicKit": {
       "stars": 2,
@@ -61,19 +61,19 @@
     "Stele": {
       "stars": 0,
       "release": {
-        "version": "v0.1",
-        "exe": "https://github.com/ChatTMD/Stele/releases/download/v0.1/Stele.exe",
+        "version": "v0.11",
+        "exe": "https://github.com/ChatTMD/Stele/releases/download/v0.11/Stele.exe",
         "sizes": {
-          "exe": 969728
+          "exe": 1054720
         },
         "sha256": {
-          "exe": "1522bbca3624c36df983c26022367ebc03ae75281905558b247470068472facb"
+          "exe": "44a39adc45e7acd346e0552c538b7466efe55af135904f8d041cdd1253eec4c8"
         }
       },
       "counts": {
-        "exe": 4,
+        "exe": 6,
         "zip": null,
-        "total": 4
+        "total": 6
       }
     }
   }
