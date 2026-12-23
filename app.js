@@ -393,14 +393,16 @@ for (const root of products) {
 
 let lastCheck = 0;
 let checking = false;
-async function refreshProducts() {
+async function refreshProducts(background = false) {
   if (checking) return;
   checking = true;
   lastCheck = Date.now();
-  for (const root of products) {
-    root.setAttribute("data-checking", "");
-    for (const counter of root.querySelectorAll("[data-count]")) counter.setAttribute("aria-busy", "true");
-    if (catalog) root.querySelector("[data-stars]").setAttribute("aria-busy", "true");
+  if (!background) {
+    for (const root of products) {
+      root.setAttribute("data-checking", "");
+      for (const counter of root.querySelectorAll("[data-count]")) counter.setAttribute("aria-busy", "true");
+      if (catalog) root.querySelector("[data-stars]").setAttribute("aria-busy", "true");
+    }
   }
   let apps;
   try {
@@ -409,7 +411,10 @@ async function refreshProducts() {
     // No per-visitor GitHub retries, including during first deployment or an outage.
   } finally {
     checking = false;
-    for (const root of products) displayProduct(root, apps?.[root.dataset.app]);
+    for (const root of products) {
+      const product = apps?.[root.dataset.app];
+      if (!background || product?.release?.version) displayProduct(root, product);
+    }
   }
 }
 
@@ -417,7 +422,9 @@ refreshProducts();
 window.addEventListener("pageshow", event => {
   if (event.persisted) refreshProducts();
 });
-window.addEventListener("online", refreshProducts);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && Date.now() - lastCheck >= 60000) refreshProducts();
-});
+window.addEventListener("online", () => refreshProducts());
+function refreshVisible() {
+  if (!document.hidden && Date.now() - lastCheck >= 60000) return refreshProducts(true);
+}
+document.addEventListener("visibilitychange", refreshVisible);
+window.setInterval(refreshVisible, 60000);
