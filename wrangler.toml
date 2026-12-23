@@ -11,6 +11,8 @@ run_worker_first = ["/api/*"]
 [vars]
 # Cron can use the GitHub Actions snapshot without a runtime API token.
 PUBLIC_SYNC = "true"
+# Check public Latest tags independently of the statistics workflow.
+RELEASE_SYNC = "true"
 ART_SYNC = "true"
 PACKAGE_SYNC = "true"
 

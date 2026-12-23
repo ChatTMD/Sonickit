@@ -1,4 +1,4 @@
-import { fetchMirror, validateMirror, fetchRepository, fetchLatest, fetchToolRelease, fetchDownloadCounts } from "./releases.js";
+import { fetchMirror, validateMirror, validPackage, fetchRepository, fetchLatest, fetchToolRelease, fetchDownloadCounts } from "./releases.js";
 
 import products from "./products.json" with { type: "json" };
 import { refreshArtwork, refreshPackage, serveArtwork, serveDownload } from "./delivery.js";
@@ -47,7 +47,7 @@ function githubClient(token, budget) {
       headers: {
         Accept: "application/vnd.github+json",
         "User-Agent": "SonicKit-Web",
-        Authorization: "Bearer " + token
+        ...(token ? { Authorization: "Bearer " + token } : {})
       }
     });
     if (response.status === 401) remaining = 0;
@@ -90,12 +90,90 @@ export async function collectCatalog(token) {
   return { apps, retryAt: budget.retryAt };
 }
 
+// A redirect is only a hint. Never follow it or use it as a download URL.
+async function latestTag(app) {
+  const base = "https://github.com/ChatTMD/" + products[app].repo + "/releases/";
+  try {
+    const response = await fetch(base + "latest", {
+      method: "HEAD", redirect: "manual", cache: "no-store", credentials: "omit",
+      headers: { "User-Agent": "SonicKit-Web" }, signal: AbortSignal.timeout(5000)
+    });
+    const location = response.headers.get("Location");
+    if (![301, 302, 307, 308].includes(response.status) || !location) return null;
+    const target = new URL(location, base).href;
+    const tag = target.slice((base + "tag/").length);
+    if (target === base + "tag/" + tag && /^v\d+(?:\.\d+){1,3}$/.test(tag)) return tag;
+  } catch { /* A failed hint must not clear an existing release. */ }
+  return null;
+}
+
+function completeRelease(app, release) {
+  const kinds = products[app].kind ? [products[app].kind] : ["exe", "zip"];
+  return kinds.every(kind => validPackage(app, release, kind) &&
+    Number.isSafeInteger(release.sizes?.[kind]) && release.sizes[kind] > 0);
+}
+
+// Keep Actions responsible for the heavier history and star queries. Cron can
+// independently refresh a changed release with at most one public REST call per tick.
+async function refreshReleases(time, kv, data, previous) {
+  const tags = await Promise.all(APPS.map(latestTag));
+  const apps = { ...data.apps };
+  const tick = Math.floor(time / 120000);
+  const order = APPS.map((_, i) => (tick + i) % APPS.length);
+  let candidate;
+  for (const index of order) {
+    const app = APPS[index], tag = tags[index];
+    const saved = previous?.apps?.[app]?.release;
+    const incoming = apps[app]?.release;
+    // A newer statistics snapshot may still describe the preceding release.
+    if (saved && completeRelease(app, saved) && (!completeRelease(app, incoming) ||
+        (saved.version !== incoming?.version && (tag === saved.version ||
+          (tag !== incoming?.version && previous.releaseUpdatedAt > data.updatedAt))))) {
+      apps[app] = { ...apps[app], release: saved };
+    }
+    if (tag && (tag !== apps[app]?.release?.version || !completeRelease(app, apps[app]?.release))) {
+      candidate ??= index;
+    }
+  }
+  // Rotate a periodic check for same-tag replacements and unavailable redirects.
+  candidate ??= order.find(index => !tags[index]);
+  if (candidate === undefined && tick % 5 === 0) candidate = order[0];
+  let releaseUpdatedAt = previous?.releaseUpdatedAt;
+  if (candidate !== undefined) {
+    const app = APPS[candidate], key = "retry:public-releases";
+    const budget = { retryAt: 0 };
+    try {
+      if (!(await kv.get(key, "json") > Date.now())) {
+        const github = githubClient(null, budget);
+        const release = await (app === "SonicKit" ? fetchLatest(github) : fetchToolRelease(app, github));
+        if (completeRelease(app, release) && (!tags[candidate] || release.version === tags[candidate]) &&
+            JSON.stringify(release) !== JSON.stringify(apps[app]?.release)) {
+          apps[app] = { ...apps[app], release };
+          releaseUpdatedAt = time;
+        }
+      }
+    } catch (error) {
+      console.warn(app, "release refresh", error.message);
+    }
+    if (budget.retryAt) {
+      await kv.put(key, JSON.stringify(budget.retryAt), {
+        expirationTtl: Math.max(60, Math.ceil((budget.retryAt - Date.now()) / 1000))
+      }).catch(() => console.warn("Public API cooldown storage unavailable"));
+    }
+  }
+  // Sample successful checks without writing KV on every two-minute tick.
+  const lastProbe = previous?.latestProbeAt;
+  const latestProbeAt = tags.every(Boolean) && (!lastProbe || time - lastProbe >= 6 * 3600000)
+    ? time : lastProbe;
+  return { ...data, apps, releaseUpdatedAt, latestProbeAt };
+}
+
 async function syncCatalog(event, env) {
   const token = env.GITHUB_TOKEN?.trim();
   if (!token && env.PUBLIC_SYNC !== "true") throw new Error("Missing GITHUB_TOKEN secret");
   if (!env.CATALOG) throw new Error("Missing CATALOG KV binding");
   // A public mirror is built on GitHub using the workflow's temporary token.
-  // Workers without an API secret only need one static file, regardless of traffic.
+  // Without a secret the snapshot supplies statistics, with optional independent release checks.
   const key = "retry:authenticated";
   let data;
   if (token && !(await env.CATALOG.get(key, "json") > Date.now())) {
@@ -112,13 +190,19 @@ async function syncCatalog(event, env) {
   if (env.PUBLIC_SYNC === "true" && (!data || !Object.values(data.apps).some(app => app.release))) {
     data = await readPublicFile();
   }
-  if (!data) return;
+  const fast = !token && env.PUBLIC_SYNC === "true" && env.RELEASE_SYNC === "true";
+  if (!data && !fast) return;
   if (Date.now() - event.scheduledTime >= 120000) throw new Error("sync-expired");
   if (env.PUBLIC_SYNC === "true" || env.DOWNLOAD_STATS) {
     const previous = await env.CATALOG.get(KEY, "json").catch(() => null);
-    if (previous?.updatedAt >= data.updatedAt ||
+    if (!data && (!previous?.apps || Date.now() - previous.updatedAt >= LIFETIME * 1000)) return;
+    if (!data || previous?.updatedAt >= data.updatedAt ||
         (token && previous && data.updatedAt - previous.updatedAt < 6 * 3600000 &&
           JSON.stringify(previous.apps) === JSON.stringify(data.apps))) data = previous;
+    if (fast) {
+      data = await refreshReleases(event.scheduledTime, env.CATALOG, data, previous);
+      if (Date.now() - event.scheduledTime >= 120000) throw new Error("sync-expired");
+    }
     if (env.DOWNLOAD_STATS) {
       let mirrored = previous?.mirrored;
       try {
@@ -127,7 +211,9 @@ async function syncCatalog(event, env) {
       } catch { console.warn("Download totals unavailable"); }
       data = { ...data, mirrored };
     }
-    if (previous?.updatedAt === data.updatedAt && JSON.stringify(previous.mirrored) === JSON.stringify(data.mirrored)) {
+    if (previous?.updatedAt === data.updatedAt && previous.releaseUpdatedAt === data.releaseUpdatedAt &&
+        previous.latestProbeAt === data.latestProbeAt &&
+        JSON.stringify(previous.mirrored) === JSON.stringify(data.mirrored)) {
       return previous;
     }
   }
