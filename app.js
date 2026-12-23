@@ -1,4 +1,4 @@
-import { loadCatalog, formatSize } from "./releases.js?v=store25";
+import { loadCatalog, formatSize } from "./releases.js?v=store26";
 import { loadArtwork, showIcon, showCover } from "./artwork.js?v=6";
 
 document.getElementById("year").textContent = new Date().getFullYear();

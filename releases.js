@@ -177,6 +177,7 @@ export async function loadCatalog(apps) {
     let current;
     try {
       const response = await fetch("/api/catalog", {
+        cache: "no-store",
         credentials: "omit", signal: AbortSignal.timeout(5000), redirect: "error"
       });
       if (response.ok) {

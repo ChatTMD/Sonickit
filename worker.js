@@ -268,7 +268,13 @@ export default {
       return new Response(null, { status: 404 });
     }
     const response = await catalogResponse(url.origin, env, ctx);
-    if (!download || !response.ok) return response;
+    if (!response.ok) return response;
+    if (!download) {
+      // Zone rules can extend Cache API hits to hours. Keep that TTL off the browser response.
+      const client = new Response(response.body, response);
+      client.headers.set("Cache-Control", "no-store");
+      return client;
+    }
     const [, app, version, kind] = download;
     const { apps } = await response.json();
     const result = await serveDownload(request, apps[app]?.release, app, version, kind, ctx,
