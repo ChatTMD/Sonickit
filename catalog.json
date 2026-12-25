@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1798160017838,
+  "updatedAt": 1798184215936,
   "apps": {
     "SonicKit": {
       "stars": 2,
@@ -54,8 +54,8 @@
       },
       "counts": {
         "exe": null,
-        "zip": 18,
-        "total": 18
+        "zip": 19,
+        "total": 19
       }
     },
     "Stele": {
