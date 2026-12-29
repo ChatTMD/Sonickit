@@ -1,25 +1,25 @@
 {
-  "updatedAt": 1798506125963,
+  "updatedAt": 1798531908316,
   "apps": {
     "SonicKit": {
       "stars": 2,
       "release": {
-        "version": "v0.15",
-        "exe": "https://github.com/ChatTMD/Sonickit/releases/download/v0.15/SonicKit-Setup.exe",
-        "zip": "https://github.com/ChatTMD/Sonickit/releases/download/v0.15/SonicKit-0.15.zip",
+        "version": "v0.16",
+        "exe": "https://github.com/ChatTMD/Sonickit/releases/download/v0.16/SonicKit-Setup.exe",
+        "zip": "https://github.com/ChatTMD/Sonickit/releases/download/v0.16/SonicKit-0.16.zip",
         "sizes": {
-          "exe": 53718002,
-          "zip": 53415392
+          "exe": 53761343,
+          "zip": 53455275
         },
         "sha256": {
-          "exe": "b833b1100d3afcbcd50ee255b8e9ca42360e47ab6a197580565afbea460fa1df",
-          "zip": "613cf87d2e289af3b5179b935cac5cb07d57d0d30e20a0f2aa83bb38380d45e4"
+          "exe": "c298c70ec0faa596b1dde31b9fbb0981d6d7d758c76430af945e84e502da1fff",
+          "zip": "86cde2d05a48149ebce4dcd5074bb058b76af48a047e237de14a94bd70776ccf"
         }
       },
       "counts": {
-        "exe": 4,
-        "zip": 9,
-        "total": 13
+        "exe": 7,
+        "zip": 15,
+        "total": 22
       }
     },
     "Apollo": {
