@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1798531908316,
+  "updatedAt": 1798562449505,
   "apps": {
     "SonicKit": {
       "stars": 2,
@@ -18,8 +18,8 @@
       },
       "counts": {
         "exe": 7,
-        "zip": 15,
-        "total": 22
+        "zip": 16,
+        "total": 23
       }
     },
     "Apollo": {
