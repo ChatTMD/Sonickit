@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1798653989515,
+  "updatedAt": 1798689267386,
   "apps": {
     "SonicKit": {
       "stars": 2,
@@ -36,8 +36,8 @@
       },
       "counts": {
         "exe": null,
-        "zip": 14,
-        "total": 14
+        "zip": 15,
+        "total": 15
       }
     },
     "Barrox": {
